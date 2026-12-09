@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#16a34a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TOEIC学習" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2316a34a'/%3E%3Ccircle cx='90' cy='96' r='50' fill='%23f59e0b'/%3E%3Cpolygon points='46,72 56,34 80,58' fill='%23d97706'/%3E%3Cpolygon points='134,72 124,34 100,58' fill='%23d97706'/%3E%3Cellipse cx='90' cy='110' rx='32' ry='26' fill='%23fef3c7'/%3E%3Ccircle cx='72' cy='90' r='6' fill='%231e293b'/%3E%3Ccircle cx='108' cy='90' r='6' fill='%231e293b'/%3E%3Cellipse cx='90' cy='102' rx='7' ry='5' fill='%231e293b'/%3E%3Cpath d='M82 112 Q90 120 98 112' stroke='%231e293b' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316a34a'/%3E%3Ccircle cx='32' cy='35' r='18' fill='%23f59e0b'/%3E%3Cpolygon points='16,26 20,12 29,21' fill='%23d97706'/%3E%3Cpolygon points='48,26 44,12 35,21' fill='%23d97706'/%3E%3Cellipse cx='32' cy='40' rx='12' ry='9' fill='%23fef3c7'/%3E%3Ccircle cx='25' cy='33' r='2.5' fill='%231e293b'/%3E%3Ccircle cx='39' cy='33' r='2.5' fill='%231e293b'/%3E%3C/svg%3E" />
+  <title>TOEIC 学習コンパニオン</title>
+  <style>
+    /* =========================================
+       基本リセット ＆ カラー変数（ライト固定）
+    ========================================= */
+    :root {
+      color-scheme: light;
+      --bg: #f7f9fc;
+      --surface: #ffffff;
+      --surface-sub: #f1f5f9;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #16a34a;
+      --primary-bright: #22c55e;
+      --primary-dark: #15803d;
+      --primary-light: #f0fdf4;
+      --primary-border: #bbf7d0;
+      --accent-yellow: #f59e0b;
+      --accent-yellow-bg: #fffbeb;
+      --accent-yellow-border: #fde68a;
+      --accent-blue: #0284c7;
+      --accent-blue-bg: #f0f9ff;
+      --accent-blue-border: #bae6fd;
+      --danger: #ef4444;
+      --danger-dark: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #f7f9fc !important;
+      color: #1e293b !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================
+       上部ステータスバー（Duolingo風）
+    ========================================= */
+    .status-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    }
+
+    .header-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1.5px solid var(--border);
+      background-color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .stat-pill.streak {
+      color: #d97706;
+      background-color: var(--accent-yellow-bg);
+      border-color: var(--accent-yellow-border);
+    }
+
+    .stat-pill.xp {
+      color: var(--accent-blue);
+      background-color: var(--accent-blue-bg);
+      border-color: var(--accent-blue-border);
+    }
+
+    .stat-pill.level {
+      color: var(--primary-dark);
+      background-color: var(--primary-light);
+      border-color: var(--primary-border);
+    }
+
+    /* =========================================
+       メインレイアウト
+    ========================================= */
+    .app-main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px 14px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    .section-stack > * + * {
+      margin-top: 14px;
+    }
+
+    .card {
+      background-color: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 4px;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .flex-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .flex-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    /* =========================================
+       Duolingo風 立体ボタン
+    ========================================= */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.2;
+      min-height: 46px;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 12px;
+      min-height: 36px;
+      border-radius: 10px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-bright);
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--primary-dark);
+    }
+    .btn-primary:active {
+      box-shadow: 0 2px 0 var(--primary-dark);
+    }
+
+    .btn-blue {
+      background-color: #0ea5e9;
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--accent-blue);
+    }
+    .btn-blue:active {
+      box-shadow: 0 2px 0 var(--accent-blue);
+    }
+
+    .btn-yellow {
+      background-color: #fbbf24;
+      color: #78350f;
+      box-shadow: 0 4px 0 #d97706;
+    }
+    .btn-yellow:active {
+      box-shadow: 0 2px 0 #d97706;
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--text);
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 0 var(--border);
+    }
+    .btn-secondary:active {
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    .btn-soft {
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary-border);
+    }
+
+    .btn-danger-soft {
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1.5px solid var(--danger-border);
+    }
+
+    .btn-audio {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background-color: var(--accent-blue-bg);
+      color: var(--accent-blue);
+      border: 1.5px solid var(--accent-blue-border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      min-height: 34px;
+    }
+    .btn-audio:active {
+      transform: scale(0.95);
+    }
+
+    /* =========================================
+       プログレスバー
+    ========================================= */
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background-color: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--primary-bright));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.yellow {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .progress-fill.blue {
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+    }
+
+    /* =========================================
+       柴犬キャラクター育成カード
+    ========================================= */
+    @keyframes shibaBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .pet-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+      border: 2px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pet-avatar-box {
+      width: 90px;
+      height: 90px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 45%, #fefce8 0%, #dcfce7 100%);
+      border: 2px solid var(--primary-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pet-bounce {
+      animation: shibaBounce 2.6s ease-in-out infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .speech-bubble {
+      position: relative;
+      background-color: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* =========================================
+       Duolingo風 ユニット学習パス
+    ========================================= */
+    .path-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0 4px;
+      position: relative;
+    }
+
+    .path-node-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      position: relative;
+    }
+
+    .path-connector {
+      width: 4px;
+      height: 24px;
+      background-color: #cbd5e1;
+      border-radius: 999px;
+      margin: 4px 0;
+    }
+
+    .path-connector.done {
+      background-color: var(--primary-bright);
+    }
+
+    .unit-node-btn {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background-color: #ffffff;
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 0 var(--border);
+      text-align: left;
+      color: var(--text);
+    }
+
+    .unit-node-btn.completed {
+      border-color: var(--primary-bright);
+      background-color: var(--primary-light);
+      box-shadow: 0 4px 0 var(--primary-border);
+    }
+
+    .unit-node-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--border);
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-center-label {
+      position: absolute;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* =========================================
+       レッスン（演習）画面
+    ========================================= */
+    .mode-card {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background-color: #ffffff;
+      text-align: left;
+      color: var(--text);
+      width: 100%;
+    }
+
+    .mode-card.active {
+      border-color: var(--primary-bright);
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .mode-card.full-span {
+      grid-column: span 2;
+    }
+
+    .quiz-option-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 0 var(--border);
+      background-color: #ffffff;
+      color: var(--text);
+      text-align: left;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .quiz-option-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    .quiz-option-btn:disabled {
+      cursor: default;
+    }
+
+    .quiz-option-btn.correct {
+      background-color: var(--primary-light);
+      border-color: var(--primary-bright);
+      box-shadow: 0 3px 0 var(--primary-bright);
+      color: var(--primary-dark);
+    }
+
+    .quiz-option-btn.wrong {
+      background-color: var(--danger-bg);
+      border-color: var(--danger);
+      box-shadow: 0 3px 0 var(--danger);
+      color: var(--danger-text);
+    }
+
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: var(--surface-sub);
+      border: 1.5px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .quiz-option-btn.correct .opt-letter {
+      background-color: var(--primary-bright);
+      border-color: var(--primary-bright);
+      color: #ffffff;
+    }
+
+    .quiz-option-btn.wrong .opt-letter {
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    /* Duolingo風 下部スライドフィードバックシート */
+    @keyframes slideUpSheet {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .feedback-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 55;
+      padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.16);
+      animation: slideUpSheet 0.22s ease-out;
+      max-height: 62vh;
+      overflow-y: auto;
+    }
+
+    .feedback-sheet.is-correct {
+      background-color: #dcfce7;
+      border-top: 3px solid var(--primary-bright);
+    }
+
+    .feedback-sheet.is-wrong {
+      background-color: #fee2e2;
+      border-top: 3px solid var(--danger);
+    }
+
+    .feedback-inner {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* =========================================
+       フォーム・スイッチ・タグ・暗記モード
+    ========================================= */
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background-color: var(--surface-sub);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      background-color: #ffffff;
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--surface-sub);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background-color: #cbd5e1;
+      border-radius: 999px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .switch input:checked + .slider { background-color: var(--primary-bright); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+    }
+
+    .tag.retry {
+      background-color: var(--accent-yellow-bg);
+      color: #b45309;
+      border-color: var(--accent-yellow-border);
+    }
+
+    .vocab-meaning {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--surface-sub);
+      border: 1.5px solid var(--border);
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .vocab-meaning.masked {
+      background-color: #1e293b;
+      color: transparent;
+      user-select: none;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .vocab-meaning.masked::after {
+      content: "タップして意味を表示";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .list-item {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-sub);
+      border: 1.5px solid var(--border);
+    }
+    .list-item + .list-item { margin-top: 8px; }
+
+    /* =========================================
+       下部固定タブバー
+    ========================================= */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background-color: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 2px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background-color: var(--primary-light);
+    }
+
+    /* =========================================
+       モーダル・図鑑・トースト
+    ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background-color: #ffffff;
+      border-radius: 22px;
+      padding: 18px 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .dex-item {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+      background-color: var(--surface-sub);
+    }
+
+    .dex-item.unlocked {
+      background-color: #ffffff;
+      border-color: var(--primary-border);
+    }
+
+    .dex-silhouette svg {
+      filter: brightness(0) opacity(0.2);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 80;
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: var(--shadow-md);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 上部ステータスバー -->
+  <header class="status-header">
+    <div class="header-inner">
+      <div class="stat-pill streak" title="連続学習日数">
+        <span>🔥</span>
+        <span id="hdr-streak">0日</span>
+      </div>
+      <div class="stat-pill xp" title="今日の獲得XP / 目標XP">
+        <span>⚡</span>
+        <span id="hdr-daily-xp">0 / 100 XP</span>
+      </div>
+      <div class="stat-pill level" title="キャラクターレベル">
+        <span>🐾</span>
+        <span id="hdr-level">Lv.1</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="app-main">
+
+    <!-- ==========================================
+         TAB 1: ホーム（パス）
+    ========================================== -->
+    <section id="tab-home" class="section-stack">
+
+      <!-- 柴犬キャラクター育成カード -->
+      <div class="pet-card">
+        <div class="flex-row" style="align-items:flex-start; gap:14px; margin-bottom:12px;">
+          <div class="pet-avatar-box">
+            <div class="pet-bounce" id="home-pet-svg"></div>
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div class="flex-between" style="margin-bottom:4px;">
+              <div class="flex-row" style="gap:6px; min-width:0;">
+                <span id="home-pet-name" style="font-size:18px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">コタロウ</span>
+                <button type="button" class="btn btn-secondary btn-sm" style="min-height:26px; padding:2px 8px; font-size:11px; box-shadow:none;" onclick="openPetNameModal()">名前</button>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" style="min-height:28px; padding:3px 10px; font-size:11px;" onclick="openPetDexModal()">進化図鑑</button>
+            </div>
+            <div class="flex-row" style="margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+              <span class="tag" id="home-pet-lv-tag" style="background-color:var(--primary); color:#fff; border:none;">Lv.1</span>
+              <span id="home-pet-stage" style="font-size:12px; font-weight:800; color:var(--primary-dark);">こいぬ見習い</span>
+            </div>
+            <div class="flex-between" style="font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:4px;">
+              <span id="home-pet-next-xp">次のLvまで 40 XP</span>
+              <span id="home-pet-total-xp">累計 0 XP</span>
+            </div>
+            <div class="progress-track" style="height:9px;">
+              <div id="home-pet-xp-bar" class="progress-fill" style="width:0%;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="speech-bubble" id="home-pet-speech">
+          「ワン！今日も英語を1問解いて、一緒にレベルアップしよう！」
+        </div>
+      </div>
+
+      <!-- デイリー目標 ＆ クイックスタート -->
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:6px;">
+          <div style="font-size:14px; font-weight:800;">今日のデイリー目標</div>
+          <div id="home-daily-status" style="font-size:12px; font-weight:800; color:var(--accent-blue);">0 / 100 XP</div>
+        </div>
+        <div class="progress-track" style="margin-bottom:14px;">
+          <div id="home-daily-bar" class="progress-fill yellow" style="width:0%;"></div>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-primary" onclick="quickStartLesson('random15')">
+            ランダム15問
+          </button>
+          <button type="button" class="btn btn-blue" onclick="quickStartLesson('weak15')">
+            苦手優先15問
+          </button>
+        </div>
+      </div>
+
+      <!-- Duolingo風 ユニット学習パス -->
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:4px;">
+          <h2 class="card-title">TOEIC 学習パス</h2>
+          <span class="tag" id="home-total-pool-badge">全100問</span>
+        </div>
+        <p class="card-sub" style="margin-bottom:10px;">各ユニットをタップすると、10問の集中レッスンが始まります。</p>
+        <div class="path-container" id="home-unit-path"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 2: レッスン（演習）
+    ========================================== -->
+    <section id="tab-lesson" class="section-stack hidden">
+
+      <!-- レッスン設定画面 -->
+      <div id="lesson-setup-view" class="section-stack">
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:12px;">
+            <div>
+              <h2 class="card-title">カスタムレッスン</h2>
+              <p class="card-sub" id="lesson-pool-sub">内蔵100問＋自作0問</p>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="openCustomQuestionModal()">＋ 問題追加</button>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label class="form-label" for="lesson-cat-select">1. 出題カテゴリ</label>
+            <select id="lesson-cat-select" class="form-control" onchange="updateLessonTargetInfo()">
+              <option value="すべて">すべてのカテゴリ（内蔵100問＋自作）</option>
+              <option value="Part 5：品詞・語形変化">Part 5：品詞・語形変化（20問）</option>
+              <option value="Part 5：文法・時制・関係詞・態">Part 5：文法・時制・関係詞・態（20問）</option>
+              <option value="Part 5：接続詞・前置詞・代名詞">Part 5：接続詞・前置詞・代名詞（20問）</option>
+              <option value="Part 5/6：ビジネス頻出語彙">Part 5/6：ビジネス頻出語彙（20問）</option>
+              <option value="ビジネス熟語・コロケーション・応答表現">ビジネス熟語・コロケーション・応答表現（20問）</option>
+              <option value="自作問題のみ">自作問題のみ</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label class="form-label">2. 出題モード</label>
+            <div class="grid-2" id="lesson-mode-grid">
+              <button type="button" class="mode-card active" data-mode="random15" onclick="selectLessonMode('random15')">
+                <div style="font-size:13px; font-weight:800;">ランダム 15問</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">標準トレーニング</div>
+              </button>
+              <button type="button" class="mode-card" data-mode="weak15" onclick="selectLessonMode('weak15')">
+                <div style="font-size:13px; font-weight:800;">苦手優先 15問</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">未回答・誤答を集中</div>
+              </button>
+              <button type="button" class="mode-card" data-mode="random5" onclick="selectLessonMode('random5')">
+                <div style="font-size:13px; font-weight:800;">サクッと 5問</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">スキマ時間2分</div>
+              </button>
+              <button type="button" class="mode-card" data-mode="unit10" onclick="selectLessonMode('unit10')">
+                <div style="font-size:13px; font-weight:800;">ユニット集中 10問</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">10問バランス演習</div>
+              </button>
+              <button type="button" class="mode-card full-span" data-mode="all" onclick="selectLessonMode('all')">
+                <div style="font-size:13px; font-weight:800;">対象を全問通し</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">選択カテゴリの全問題を順番に解く</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="switch-row" style="margin-bottom:8px;">
+            <div>
+              <div style="font-size:13px; font-weight:800;">選択肢をシャッフル</div>
+              <div style="font-size:11px; color:var(--text-muted);">位置暗記を防ぎ実力を定着</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-shuffle" checked onchange="state.shuffleOptions = this.checked" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="switch-row" style="margin-bottom:14px;">
+            <div>
+              <div style="font-size:13px; font-weight:800;">間違い直しタイム（リトライ）</div>
+              <div style="font-size:11px; color:var(--text-muted);">誤答した問題を終了前に再出題</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-retry" checked onchange="state.retryEnabled = this.checked" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <p id="lesson-target-info" style="text-align:center; font-size:12px; font-weight:800; color:var(--text-muted); margin:0 0 10px;">出題予定：15問</p>
+          <button type="button" class="btn btn-primary btn-block" onclick="startLessonSession()">レッスンを開始する</button>
+        </div>
+      </div>
+
+      <!-- レッスンプレイ画面 -->
+      <div id="lesson-play-view" class="section-stack hidden" style="padding-bottom: 180px;">
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-secondary btn-sm" style="min-height:32px; padding:4px 10px; box-shadow:none;" onclick="abortLesson()">✕ やめる</button>
+            <div style="flex:1; margin:0 10px;">
+              <div class="progress-track" style="height:12px;">
+                <div id="play-progress-bar" class="progress-fill" style="width:0%;"></div>
+              </div>
+            </div>
+            <span id="play-combo-pill" class="stat-pill streak" style="padding:3px 8px; font-size:11px;">🔥 0</span>
+          </div>
+
+          <div class="flex-between" style="margin-bottom:10px;">
+            <span id="play-cat-tag" class="tag">カテゴリ</span>
+            <span id="play-step-text" style="font-size:12px; font-weight:800; color:var(--text-muted);">1 / 15</span>
+          </div>
+
+          <!-- ミニキャラ吹き出し -->
+          <div class="flex-row" style="gap:10px; margin-bottom:14px;">
+            <div id="play-mini-pet" style="width:52px; height:52px; flex-shrink:0;"></div>
+            <div class="speech-bubble" id="play-pet-prompt" style="flex:1;">
+              空欄に入る最も適切な英語を選ぼう！
+            </div>
+          </div>
+
+          <!-- 問題文 ＆ 英語音声ボタン -->
+          <div style="background-color:var(--surface-sub); border:1.5px solid var(--border); border-radius:14px; padding:14px; margin-bottom:14px;">
+            <div id="play-question-text" style="font-size:16px; font-weight:800; line-height:1.6; color:var(--text); margin-bottom:10px;"></div>
+            <div class="flex-between">
+              <button type="button" class="btn-audio" onclick="speakCurrentQuestion()">
+                <span>🔊</span> 英文を読み上げ
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:32px; padding:4px 10px; font-size:11px; box-shadow:none;" onclick="saveCurrentToVocab()">＋ 単語帳へ</button>
+            </div>
+          </div>
+
+          <!-- 4択ボタン -->
+          <div id="play-options-wrap"></div>
+        </div>
+      </div>
+
+      <!-- レッスン完了画面 -->
+      <div id="lesson-result-view" class="section-stack hidden">
+        <div class="card" style="text-align:center;">
+          <div class="pet-bounce" id="result-pet-svg" style="margin:4px auto 8px;"></div>
+          <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:4px;">LESSON COMPLETE!</div>
+          <h2 id="result-score-text" style="font-size:30px; font-weight:800; margin:0 0 6px;">15 / 15 問正解</h2>
+          <p id="result-xp-text" style="font-size:14px; font-weight:800; color:var(--accent-yellow); margin:0 0 16px;">今回の獲得：+0 XP</p>
+          <div class="grid-2">
+            <button type="button" class="btn btn-secondary" onclick="showLessonSetup()">レッスン設定へ</button>
+            <button type="button" class="btn btn-primary" onclick="startLessonSession()">もう1回挑戦</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 3: 単語帳（メモ）
+    ========================================== -->
+    <section id="tab-vocab" class="section-stack hidden">
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:12px;">
+          <div>
+            <h2 class="card-title">TOEIC 単語帳</h2>
+            <p class="card-sub">新規登録で +10 XP！音声再生＆暗記シート対応</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openVocabModal()">＋ 登録</button>
+        </div>
+
+        <div class="switch-row" style="margin-bottom:12px;">
+          <div>
+            <div style="font-size:13px; font-weight:800;">暗記シートモード（意味を隠す）</div>
+            <div style="font-size:11px; color:var(--text-muted);">タップした単語だけ日本語訳を表示</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-vocab-mask" onchange="renderVocabList()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <input type="text" id="vocab-search" class="form-control" placeholder="英単語・意味で検索..." oninput="renderVocabList()" />
+      </div>
+
+      <div id="vocab-list-wrap" class="section-stack"></div>
+    </section>
+
+    <!-- ==========================================
+         TAB 4: 管理・設定
+    ========================================== -->
+    <section id="tab-settings" class="section-stack hidden">
+
+      <!-- 累計統計＆カテゴリ別正答率 -->
+      <div class="card">
+        <h2 class="card-title">学習統計 ＆ カテゴリ別正答率</h2>
+        <div class="grid-3" style="margin:10px 0 14px;">
+          <div class="list-item" style="text-align:center; padding:10px 6px;">
+            <div style="font-size:10px; font-weight:800; color:var(--text-muted);">累計回答</div>
+            <div style="font-size:18px; font-weight:800;" id="stat-total-ans">0</div>
+          </div>
+          <div class="list-item" style="text-align:center; padding:10px 6px; margin-top:0;">
+            <div style="font-size:10px; font-weight:800; color:var(--text-muted);">内蔵クリア</div>
+            <div style="font-size:18px; font-weight:800; color:var(--primary);" id="stat-cleared">0/100</div>
+          </div>
+          <div class="list-item" style="text-align:center; padding:10px 6px; margin-top:0;">
+            <div style="font-size:10px; font-weight:800; color:var(--text-muted);">累計XP</div>
+            <div style="font-size:18px; font-weight:800; color:var(--accent-blue);" id="stat-total-xp">0</div>
+          </div>
+        </div>
+        <div id="settings-cat-bars"></div>
+      </div>
+
+      <!-- 1日の目標XP設定 -->
+      <div class="card">
+        <h2 class="card-title">1日の目標XP設定</h2>
+        <p class="card-sub" style="margin-bottom:10px;">無理なく続けられるデイリーゴールを選べます。</p>
+        <div class="grid-3" id="daily-goal-btns">
+          <button type="button" class="btn btn-secondary btn-sm" data-goal="50" onclick="setDailyGoal(50)">50 XP<br><span style="font-size:10px;font-weight:600;">ライト</span></button>
+          <button type="button" class="btn btn-secondary btn-sm" data-goal="100" onclick="setDailyGoal(100)">100 XP<br><span style="font-size:10px;font-weight:600;">標準</span></button>
+          <button type="button" class="btn btn-secondary btn-sm" data-goal="200" onclick="setDailyGoal(200)">200 XP<br><span style="font-size:10px;font-weight:600;">ガチ</span></button>
+        </div>
+      </div>
+
+      <!-- 自作問題管理 -->
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:10px;">
+          <div>
+            <h2 class="card-title">自作TOEIC問題（<span id="settings-custom-count">0</span>問）</h2>
+            <p class="card-sub">新規追加で +10 XP！</p>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" onclick="openCustomQuestionModal()">＋ 追加</button>
+        </div>
+        <div id="settings-custom-list"></div>
+      </div>
+
+      <!-- JSONバックアップ＆復元 -->
+      <div class="card">
+        <h2 class="card-title">データバックアップ・復元（JSON）</h2>
+        <p class="card-sub" style="margin-bottom:12px;">専用ID（toeic_duo_v1）付きで安全に保存・復元できます。</p>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyBackupJson()">JSONをコピー</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="downloadBackupJson()">ファイル保存</button>
+        </div>
+        <button type="button" class="btn btn-soft btn-block btn-sm" onclick="openImportModal()">JSONからデータを復元</button>
+      </div>
+
+      <!-- データ初期化 -->
+      <div class="card" style="border-color:var(--danger-border);">
+        <h2 class="card-title" style="color:var(--danger-text);">データ初期化</h2>
+        <p class="card-sub" style="margin-bottom:12px;">TOEICアプリの学習履歴・XP・キャラクターを初期化します（SC版アプリのデータには影響しません）。</p>
+        <button type="button" class="btn btn-danger-soft btn-block btn-sm" onclick="openResetModal()">TOEICアプリの全データを初期化</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Duolingo風 下部スライドフィードバックシート -->
+  <div id="feedback-sheet" class="feedback-sheet hidden">
+    <div class="feedback-inner">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <div id="fb-title" style="font-size:17px; font-weight:800;">⭕ 正解！</div>
+        <span id="fb-xp-badge" class="stat-pill streak" style="padding:3px 10px;">+15 XP</span>
+      </div>
+      <div style="background:rgba(255,255,255,0.85); border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:13px;">
+        <div id="fb-correct-ans" style="font-weight:800; margin-bottom:4px; color:var(--primary-dark);"></div>
+        <div id="fb-translation" style="font-weight:700; color:var(--text); margin-bottom:6px;"></div>
+        <div id="fb-explanation" style="color:var(--text-muted); line-height:1.5;"></div>
+      </div>
+      <button type="button" id="fb-next-btn" class="btn btn-primary btn-block" onclick="nextLessonStep()">次へ進む</button>
+    </div>
+  </div>
+
+  <!-- 下部固定タブバー -->
+  <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>ホーム</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="lesson" onclick="switchTab('lesson')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>レッスン</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="vocab" onclick="switchTab('vocab')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>単語帳</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>管理・設定</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 汎用モーダル -->
+  <div id="app-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-panel" id="app-modal-content"></div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="app-toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 専用ストレージキー ＆ カテゴリ定義（SC版と完全分離）
+    // =========================================================================
+    const APP_ID = 'toeic_duo_v1';
+    const STORAGE_KEY = 'toeic_duo_v1_state';
+
+    const CATEGORIES = [
+      'Part 5：品詞・語形変化',
+      'Part 5：文法・時制・関係詞・態',
+      'Part 5：接続詞・前置詞・代名詞',
+      'Part 5/6：ビジネス頻出語彙',
+      'ビジネス熟語・コロケーション・応答表現'
+    ];
+
+    const UNIT_META = [
+      { title: 'Unit 1：品詞・語形変化', sub: '空欄の前後から瞬時に品詞を見抜く' },
+      { title: 'Unit 2：文法・時制・関係詞', sub: '時制・受動態・関係詞の鉄板ルール' },
+      { title: 'Unit 3：接続詞・前置詞・代名詞', sub: '後ろが「文」か「名詞」かで即判断' },
+      { title: 'Unit 4：ビジネス頻出語彙', sub: '600〜860点突破の必須ボキャブラリー' },
+      { title: 'Unit 5：熟語・コロケーション', sub: 'ビジネス定型表現と自然な応答' }
+    ];
+
+    // =========================================================================
+    // 2. 内蔵100問データベース（5カテゴリ × 各20問）
+    // [id, catIdx, question, [opt0,opt1,opt2,opt3], answerIdx, translation, explanation]
+    // =========================================================================
+    const RAW_QUESTIONS = [
+      // ----- Unit 1: Part 5：品詞・語形変化 (20問) -----
+      ['t001', 0, 'The marketing team reviewed the ____ report before presenting it to the board.', ['final', 'finally', 'finalize', 'finality'], 0, 'マーケティングチームは取締役会へ提示する前に最終報告書を確認した。', '冠詞theと名詞reportの間には形容詞が入る。final(形容詞)が正解。finally(副詞)、finalize(動詞)、finality(名詞)は不可。'],
+      ['t002', 0, 'Ms. Sato ____ completed the quarterly audit two days ahead of schedule.', ['efficiently', 'efficient', 'efficiency', 'efficiencies'], 0, '佐藤さんは四半期監査を予定より2日早く効率的に完了した。', '動詞completedを修飾する副詞efficientlyが正解。efficient(形容詞)、efficiency(名詞)は動詞を直接修飾できない。'],
+      ['t003', 0, 'Customer ____ is our highest priority at every branch nationwide.', ['satisfaction', 'satisfy', 'satisfactory', 'satisfied'], 0, '顧客満足は全国のすべての支店における最優先事項である。', '主語の位置で複合名詞Customer satisfaction(顧客満足)を作る名詞が正解。satisfy(動詞)、satisfactory/satisfied(形容詞)。'],
+      ['t004', 0, 'The new software update provides a ____ improvement in processing speed.', ['significant', 'significantly', 'signify', 'significance'], 0, '新しいソフトウェア更新は処理速度に大幅な改善をもたらす。', '冠詞aと名詞improvementの間に入る形容詞significantが正解。significantly(副詞)、signify(動詞)、significance(名詞)。'],
+      ['t005', 0, 'All employees must ____ with the updated data privacy guidelines.', ['comply', 'compliant', 'compliance', 'complied'], 0, '全従業員は改定されたデータプライバシー指針に従わなければならない。', '助動詞mustの後ろは動詞の原形comply。comply with〜で「〜に従う」。compliant(形容詞)、compliance(名詞)。'],
+      ['t006', 0, 'The keynote speaker delivered an ____ presentation on renewable energy.', ['inspiring', 'inspire', 'inspiration', 'inspiredly'], 0, '基調講演者は再生可能エネルギーについて刺激的なプレゼンを行った。', '名詞presentationを修飾し「人を鼓舞する」意味を表す現在分詞由来の形容詞inspiringが正解。'],
+      ['t007', 0, 'Please handle the laboratory equipment with extreme ____.', ['caution', 'cautious', 'cautiously', 'cautioned'], 0, '実験室の機器は細心の注意を払って取り扱ってください。', '前置詞with＋形容詞extremeの後ろには名詞cautionが入る。with caution＝注意深く。'],
+      ['t008', 0, 'The merger was ____ approved by the regulatory authorities yesterday.', ['officially', 'official', 'office', 'officials'], 0, 'その合併は昨日、規制当局によって正式に承認された。', 'be動詞wasと過去分詞approvedの間に入り動詞を修飾する副詞officiallyが正解。'],
+      ['t009', 0, 'Our ____ to quality has earned the trust of clients around the world.', ['commitment', 'commit', 'committed', 'committing'], 0, '品質への私たちの取り組みは世界中の顧客の信頼を得ている。', '所有格Ourの後ろには名詞commitment(取り組み・献身)が入る。commitment to〜で頻出。'],
+      ['t010', 0, 'The hotel offers ____ shuttle service to and from the international airport.', ['complimentary', 'compliment', 'complimented', 'compliments'], 0, 'そのホテルは国際空港との無料シャトルサービスを提供している。', '名詞shuttle serviceを修飾する形容詞complimentary(無料の)が正解。TOEIC超頻出語。'],
+      ['t011', 0, 'Investors reacted ____ to the announcement of higher-than-expected earnings.', ['positively', 'positive', 'position', 'positivity'], 0, '投資家は予想を上回る収益発表に好意的に反応した。', '自動詞reactedを修飾する副詞positivelyが正解。'],
+      ['t012', 0, 'The human resources department is seeking a ____ candidate for the director role.', ['qualified', 'qualify', 'qualification', 'qualifying'], 0, '人事部はディレクター職にふさわしい資格を持つ候補者を探している。', '名詞candidateを修飾する形容詞qualified(適格な・資格のある)が正解。'],
+      ['t013', 0, 'Regular maintenance will ____ the lifespan of the manufacturing machinery.', ['extend', 'extension', 'extensive', 'extensively'], 0, '定期メンテナンスは製造機械の寿命を延ばすだろう。', '助動詞willの後ろは動詞の原形extend(延ばす)。extension(名詞)、extensive(形容詞)。'],
+      ['t014', 0, 'The restaurant has gained ____ for its locally sourced organic ingredients.', ['recognition', 'recognize', 'recognizable', 'recognized'], 0, 'そのレストランは地元産の有機食材で評価を得ている。', '他動詞gainedの目的語になる名詞recognition(評価・認知)が正解。gain recognitionで頻出。'],
+      ['t015', 0, 'We need to make a ____ decision regarding the warehouse relocation.', ['prompt', 'promptly', 'promptness', 'prompted'], 0, '倉庫の移転に関して迅速な決定を下す必要がある。', '冠詞aと名詞decisionの間に入る形容詞prompt(迅速な)が正解。promptly(副詞)、promptness(名詞)。'],
+      ['t016', 0, 'The revised budget was ____ lower than the initial estimate.', ['considerably', 'considerable', 'consider', 'consideration'], 0, '改定予算は当初の見積もりより大幅に低かった。', '比較級lowerを修飾する副詞considerably(大幅に)が正解。considerable(形容詞)。'],
+      ['t017', 0, 'The ____ of the new bridge is scheduled to begin next spring.', ['construction', 'construct', 'constructive', 'constructed'], 0, '新しい橋の建設は来春に開始される予定である。', 'The ____ of〜の形なので名詞construction(建設)が入る。'],
+      ['t018', 0, 'Participants should dress ____ for the formal awards banquet.', ['appropriately', 'appropriate', 'appropriateness', 'appropriated'], 0, '参加者は公式な授賞式晩餐会にふさわしい服装をすべきである。', '動詞dressを修飾する副詞appropriately(適切に)が正解。'],
+      ['t019', 0, 'The supplier guaranteed the ____ of the spare parts within 48 hours.', ['availability', 'available', 'avail', 'availably'], 0, '仕入先は48時間以内に予備部品が入手可能であることを保証した。', 'The ____ of〜の名詞位置。availability(入手可能性・利用可能性)が正解。'],
+      ['t020', 0, 'Strong leadership is ____ to the long-term success of any startup.', ['essential', 'essentially', 'essence', 'essentials'], 0, '強力なリーダーシップはあらゆるスタートアップの長期的な成功に不可欠だ。', 'be動詞isの補語となる形容詞essential(不可欠な)が正解。be essential to〜で頻出。'],
+
+      // ----- Unit 2: Part 5：文法・時制・関係詞・態 (20問) -----
+      ['t021', 1, 'By the time the client arrives, the conference room ____ prepared.', ['will have been', 'has been', 'was', 'is being'], 0, '顧客が到着する頃には、会議室は準備が整っているだろう。', 'By the time＋現在形(未来の基準点)と相性が良い未来完了受動態will have been＋過去分詞が正解。'],
+      ['t022', 1, 'The architect ____ designed the civic center won a prestigious award.', ['who', 'which', 'whose', 'whom'], 0, '市民センターを設計した建築家は権威ある賞を受賞した。', '先行詞が人(The architect)で、後ろに動詞designedが続く主格の関係代名詞whoが正解。'],
+      ['t023', 1, 'Since joining the firm in 2021, Mr. Kim ____ three major product launches.', ['has led', 'leads', 'led', 'will lead'], 0, '2021年に入社して以来、キム氏は3つの主要製品発売を主導してきた。', 'Since〜(〜以来ずっと)は現在完了形has ledと結びつくのが鉄則。'],
+      ['t024', 1, 'All expense reports must ____ by the department manager before reimbursement.', ['be approved', 'approve', 'approving', 'have approved'], 0, 'すべての経費報告書は精算前に部門長によって承認されなければならない。', '主語All expense reportsは「承認される」側なので、助動詞＋受動態be approvedが正解。'],
+      ['t025', 1, 'If the shipment ____ on time, we would not have missed the deadline.', ['had arrived', 'arrived', 'arrives', 'would arrive'], 0, 'もし発送品が時間通りに到着していたら、締切に間に合わなかったことはなかっただろう。', '主節がwould not have＋過去分詞(仮定法過去完了)なので、if節はhad＋過去分詞(had arrived)が正解。'],
+      ['t026', 1, 'The proposal ____ yesterday received enthusiastic support from executives.', ['submitted', 'submitting', 'submits', 'to submit'], 0, '昨日提出された提案書は役員から熱烈な支持を得た。', '名詞The proposalを後ろから修飾する過去分詞submitted(提出された)が正解。'],
+      ['t027', 1, 'We have a branch office in Osaka, ____ handles all western Japan operations.', ['which', 'that', 'where', 'what'], 0, '大阪に支社があり、そこが西日本の全業務を担当している。', 'カンマのある非制限用法の関係代名詞で、主語が抜けているためwhichが正解(thatは非制限用法不可)。'],
+      ['t028', 1, 'The CEO insisted that every department ____ its energy consumption by 10%.', ['reduce', 'reduces', 'reduced', 'reducing'], 0, 'CEOは全部門がエネルギー消費を10%削減すべきだと強く主張した。', '提案・要求動詞insistのthat節内は仮定法現在（動詞の原形reduce）をとる。'],
+      ['t029', 1, 'A number of applicants ____ already been interviewed for the analyst position.', ['have', 'has', 'is', 'was'], 0, '多数の応募者がすでにアナリスト職の面接を受けている。', 'A number of＋複数名詞は「多数の〜」で複数扱い。したがってhaveが正解(The number of〜は単数扱い)。'],
+      ['t030', 1, 'The company ____ headquarters are in Tokyo is expanding into Southeast Asia.', ['whose', 'who', 'which', 'that'], 0, '本社が東京にあるその企業は東南アジアへ拡大している。', '先行詞The companyと名詞headquartersを所有関係でつなぐ所有格の関係代名詞whoseが正解。'],
+      ['t031', 1, 'Please let me know as soon as the final figures ____ available.', ['become', 'will become', 'became', 'becoming'], 0, '最終的な数値が利用可能になり次第、すぐにお知らせください。', '時を表す副詞節(as soon as)の中では未来のことでも現在形becomeを使う。'],
+      ['t032', 1, 'The training seminar ____ next Monday has been moved to Room 402.', ['taking place', 'taken place', 'takes place', 'took place'], 0, '来週月曜日に開催される研修セミナーは402号室へ移動になった。', 'take place(開催される)は自動詞なので受動態にせず、現在分詞taking placeで名詞を修飾する。'],
+      ['t033', 1, 'Ms. Lin worked at a consulting firm for five years before ____ our team.', ['joining', 'joined', 'join', 'joins'], 0, 'リンさんは私たちのチームに加わる前、コンサルティング会社で5年間働いていた。', '前置詞beforeの後ろは動名詞joining。'],
+      ['t034', 1, 'Neither the manager nor the assistants ____ notified of the schedule change.', ['were', 'was', 'has', 'is'], 0, 'マネージャーもアシスタントたちも日程変更の通知を受けなかった。', 'Neither A nor Bが主語の場合、動詞はB(the assistants：複数)に一致させるためwereが正解。'],
+      ['t035', 1, 'Had we ____ about the venue conflict earlier, we could have booked another hall.', ['known', 'know', 'knew', 'knowing'], 0, '会場の重複にもっと早く気づいていれば、別のホールを予約できただろう。', '仮定法過去完了のif省略倒置（Had＋S＋過去分詞known）。TOEIC高得点帯の頻出パターン。'],
+      ['t036', 1, 'The software engineer is responsible for ____ the database servers nightly.', ['backing up', 'back up', 'backed up', 'to back up'], 0, 'そのソフトウェアエンジニアは毎晩DBサーバをバックアップする責任がある。', 'be responsible for＋動名詞(backing up)で「〜の責任がある」。'],
+      ['t037', 1, 'The new policy makes it easier for remote staff ____ company resources securely.', ['to access', 'accessing', 'access', 'accessed'], 0, '新方針によりリモート社員が社内リソースへ安全にアクセスしやすくなる。', 'make it＋形容詞＋for人＋to不定詞（仮目的語it構文）。to accessが正解。'],
+      ['t038', 1, 'The factory ____ over 50,000 units since the automated line was installed.', ['has produced', 'produced', 'produces', 'is producing'], 0, '自動化ラインが導入されて以来、工場は5万台以上を生産してきた。', 'since＋過去時制の節があるため、主節は現在完了形has producedが正解。'],
+      ['t039', 1, 'The hotel guest requested that a taxi ____ waiting outside at 6:00 A.M.', ['be', 'is', 'was', 'will be'], 0, 'ホテルの宿泊客は午前6時にタクシーを外で待機させるよう依頼した。', '要求動詞requestのthat節内は動詞の原形beをとる。'],
+      ['t040', 1, 'Only after reviewing all bids ____ the committee select the winning contractor.', ['did', 'was', 'has', 'had'], 0, 'すべての入札書を検討した後に初めて、委員会は落札業者を選定した。', 'Only after〜が文頭に出たため主節が倒置（did＋S＋動詞原形select）になる。'],
+
+      // ----- Unit 3: Part 5：接続詞・前置詞・代名詞 (20問) -----
+      ['t041', 2, '____ the heavy snowfall, all morning flights departed on schedule.', ['Despite', 'Although', 'Even though', 'Whereas'], 0, '大雪にもかかわらず、午前の便はすべて定刻通りに出発した。', '後ろが名詞句(the heavy snowfall)なので前置詞Despiteが正解。Although/Even though/Whereasは後ろにSV(文)をとる接続詞。'],
+      ['t042', 2, '____ the project faced minor delays, it was completed within budget.', ['Although', 'Despite', 'In spite of', 'Because of'], 0, 'プロジェクトは小さな遅延に直面したものの、予算内で完了した。', '後ろにSV(the project faced...)の文が続くため接続詞Althoughが正解。'],
+      ['t043', 2, 'All visitors must wear an identification badge ____ inside the facility.', ['while', 'during', 'for', 'throughout'], 0, 'すべての訪問者は施設内にいる間、身分証バッジを着用しなければならない。', 'while (they are) insideのようにS+beが省略された接続詞whileが正解。during/throughoutは後ろに名詞のみ。'],
+      ['t044', 2, 'The warranty covers repairs for two years ____ the date of purchase.', ['from', 'since', 'until', 'between'], 0, '保証は購入日から2年間の修理をカバーする。', '「〜から」の起点を示す前置詞from。from the date of purchaseは定型表現。'],
+      ['t045', 2, 'Please submit your feedback ____ Friday at 5:00 P.M. at the latest.', ['by', 'until', 'for', 'during'], 0, '遅くとも金曜日の午後5時までにフィードバックを提出してください。', '提出などの完了期限「〜までに」はby。untilは「〜までずっと(継続)」。'],
+      ['t046', 2, 'The director decided to handle the sensitive client negotiations ____.', ['himself', 'him', 'his', 'he'], 0, 'ディレクターはその繊細な顧客交渉を自ら担当することに決めた。', '主語(The director)を強調する再帰代名詞himself(彼自身で)が正解。'],
+      ['t047', 2, '____ of the two proposed designs meets the safety requirements.', ['Neither', 'Both', 'All', 'Every'], 0, '提案された2つのデザインのどちらも安全要件を満たしていない。', '動詞が単数形meetsであり、2つを対象としているためNeither(どちらも〜ない)が正解。'],
+      ['t048', 2, 'Sales increased by 15% this quarter, ____ operating costs remained flat.', ['whereas', 'despite', 'due to', 'except for'], 0, '今四半期の売上は15%増加した一方で、営業コストは横ばいだった。', '対比を表す接続詞whereas(〜である一方で)が正解。後ろにSVが続く。'],
+      ['t049', 2, '____ the renovation is underway, the main entrance will remain closed.', ['While', 'During', 'Because of', 'Upon'], 0, '改装工事が進行中の間、正面玄関は閉鎖されたままになる。', '後ろにSV(the renovation is underway)があるため接続詞Whileが正解。'],
+      ['t050', 2, 'The workshop was canceled ____ insufficient registration.', ['due to', 'because', 'since', 'as'], 0, 'そのワークショップは登録者不足のため中止された。', '後ろが名詞句(insufficient registration)なので前置詞句due toが正解。because/since/asは接続詞。'],
+      ['t051', 2, 'Employees who wish to enroll must contact HR ____ their immediate supervisor.', ['or', 'nor', 'both', 'neither'], 0, '登録を希望する社員は人事部または直属の上司に連絡しなければならない。', 'A or B(AまたはB)の形。'],
+      ['t052', 2, 'The new software is compatible with ____ Windows and macOS platforms.', ['both', 'either', 'neither', 'not only'], 0, '新しいソフトウェアはWindowsとmacOSの両方のプラットフォームに対応している。', 'both A and Bの相関接続詞。eitherはor、neitherはnor、not onlyはbut alsoと組む。'],
+      ['t053', 2, 'The memo was addressed to all staff members, including ____ working remotely.', ['those', 'them', 'they', 'that'], 0, 'そのメモはリモートで働く人々を含む全スタッフ宛てだった。', '「〜する人々」を指す指示代名詞those(後ろから分詞workingが修飾)がTOEICの超頻出。'],
+      ['t054', 2, '____ you have any questions about the invoice, please call our billing office.', ['Should', 'Unless', 'Despite', 'Whether'], 0, '請求書についてご質問があれば、請求担当窓口までお電話ください。', 'If you should have...のif省略倒置「Should you...」。ビジネス文書で非常に多い。'],
+      ['t055', 2, 'The research team divided the workload evenly ____ its four members.', ['among', 'between', 'into', 'within'], 0, '研究チームは4人のメンバーの間で作業負荷を均等に分割した。', '3人以上の間を表す前置詞amongが正解(2者間はbetween)。'],
+      ['t056', 2, 'We cannot ship the order ____ payment has been confirmed.', ['until', 'by', 'despite', 'during'], 0, '支払いが確認されるまで注文品を発送することはできない。', 'not〜until...で「…するまで〜しない」。後ろがSVなので接続詞untilが正解。'],
+      ['t057', 2, 'Please bring an umbrella ____ it rains during the outdoor reception.', ['in case', 'in spite of', 'as if', 'so that'], 0, '屋外レセプション中に雨が降る場合に備えて傘をお持ちください。', '「〜する場合に備えて」を表す接続詞in caseが正解。'],
+      ['t058', 2, 'The performance of the new battery exceeds ____ of the previous model.', ['that', 'those', 'it', 'one'], 0, '新型バッテリーの性能は前モデルの性能を上回っている。', '単数名詞The performanceの反復を避ける指示代名詞that(that of〜)が正解。複数ならthose。'],
+      ['t059', 2, '____ arriving at the airport, please proceed directly to the rental car counter.', ['Upon', 'While', 'When to', 'Because'], 0, '空港に到着したらすぐに、レンタカーカウンターへ直接お進みください。', 'Upon＋動名詞(arriving)で「〜するとすぐに」。ビジネス英語の定番表現。'],
+      ['t060', 2, 'The hotel offers free Wi-Fi ____ the entire building, including the lobby.', ['throughout', 'among', 'between', 'against'], 0, 'そのホテルはロビーを含め建物全体で無料Wi-Fiを提供している。', '「〜の至る所で・全体にわたって」を表す前置詞throughoutが正解。'],
+
+      // ----- Unit 4: Part 5/6：ビジネス頻出語彙 (20問) -----
+      ['t061', 3, 'The committee will ____ the submitted proposals next week and announce the winner.', ['evaluate', 'evacuate', 'elevate', 'elaborate'], 0, '委員会は来週提出された提案書を評価し、受賞者を発表する。', 'evaluate(評価する)が正解。evacuate(避難する)、elevate(高める)、elaborate(詳しく述べる)。'],
+      ['t062', 3, 'Due to rising fuel costs, the airline had to ____ its ticket prices.', ['adjust', 'adopt', 'admit', 'advise'], 0, '燃料費上昇のため、航空会社は航空券価格を調整しなければならなかった。', 'adjust(調整する)が正解。adopt(採用する)、admit(認める)、advise(助言する)。'],
+      ['t063', 3, 'The contract will automatically ____ unless either party gives 30 days notice.', ['renew', 'remove', 'replace', 'reject'], 0, 'いずれかの当事者が30日前に通知しない限り、契約は自動更新される。', 'renew(更新する)が正解。remove(除去する)、replace(交換する)、reject(却下する)。'],
+      ['t064', 3, 'Please keep all confidential documents in a ____ cabinet when not in use.', ['secure', 'severe', 'sincere', 'scarce'], 0, '機密文書は使用していないときは安全なキャビネットに保管してください。', 'secure(安全な・施錠された)が正解。severe(厳しい)、sincere(誠実な)、scarce(乏しい)。'],
+      ['t065', 3, 'The factory implemented stricter quality control measures to reduce ____.', ['defects', 'effects', 'affects', 'defeats'], 0, '工場は不良品を減らすためにより厳格な品質管理策を導入した。', 'defects(欠陥・不良品)が正解。effects(効果)、defeats(敗北)。'],
+      ['t066', 3, 'Ms. Patel was ____ to regional sales director after exceeding her targets.', ['promoted', 'protected', 'provided', 'prevented'], 0, 'パテルさんは目標を上回った後、地域営業部長に昇進した。', 'be promoted to〜(〜に昇進する)が正解。'],
+      ['t067', 3, 'The quarterly newsletter is ____ to over 20,000 subscribers worldwide.', ['distributed', 'disturbed', 'disputed', 'dismissed'], 0, '四半期ニュースレターは世界中の2万人以上の購読者に配布されている。', 'distribute(配布する)が正解。disturb(邪魔する)、dispute(論争する)、dismiss(却下・解雇する)。'],
+      ['t068', 3, 'We apologize for any ____ caused by the temporary elevator outage.', ['inconvenience', 'independence', 'intelligence', 'insurance'], 0, '一時的なエレベーター停止によるご不便をお詫び申し上げます。', 'apologize for any inconvenience(ご不便をお詫びする)はビジネス定型表現。'],
+      ['t069', 3, 'The startup secured substantial ____ from venture capital investors.', ['funding', 'finding', 'founding', 'folding'], 0, 'そのスタートアップはベンチャーキャピタル投資家から多額の資金調達を確保した。', 'funding(資金調達・資金提供)が正解。'],
+      ['t070', 3, 'To ensure accuracy, please ____ your shipping address before placing the order.', ['verify', 'vary', 'violate', 'vanish'], 0, '正確を期すため、注文前に配送先住所を確認してください。', 'verify(確認・検証する)が正解。vary(変わる)、violate(違反する)、vanish(消える)。'],
+      ['t071', 3, 'The new accounting system is designed to ____ the invoicing process.', ['streamline', 'stretch', 'suspend', 'surrender'], 0, '新しい会計システムは請求業務を効率化するように設計されている。', 'streamline(合理化する・効率化する)はTOEIC頻出ビジネス動詞。'],
+      ['t072', 3, 'Tickets for the charity concert are ____ and will be sold on a first-come basis.', ['limited', 'located', 'linked', 'listed'], 0, 'チャリティコンサートのチケットは数量限定で先着順で販売される。', 'limited(限られた)が正解。on a first-come basis(先着順で)も頻出。'],
+      ['t073', 3, 'The spokesperson refused to ____ on the rumors regarding an acquisition.', ['comment', 'commute', 'commit', 'compile'], 0, '広報担当者は買収に関する噂についてコメントすることを拒否した。', 'comment on〜(〜についてコメントする)が正解。commute(通勤する)、compile(編纂する)。'],
+      ['t074', 3, 'Our company is committed to ____ workplace diversity and inclusion.', ['fostering', 'forcing', 'forgetting', 'folding'], 0, '当社は職場の多様性と包摂性を育むことに取り組んでいる。', 'foster(育成する・促進する)が正解。be committed to＋動名詞。'],
+      ['t075', 3, 'The flight was delayed for three hours because of ____ weather conditions.', ['adverse', 'diverse', 'reverse', 'inverse'], 0, '悪天候のため、その便は3時間遅延した。', 'adverse(悪条件の・不利な)が正解。adverse weather conditions＝悪天候。'],
+      ['t076', 3, 'Employees are eligible for tuition ____ if the course relates to their job.', ['reimbursement', 'recruitment', 'retirement', 'replacement'], 0, '講座が業務に関連する場合、社員は学費の払い戻し対象となる。', 'reimbursement(払い戻し・精算)が正解。tuition reimbursement＝学費補助・精算。'],
+      ['t077', 3, 'The board unanimously ____ the proposal to open a European subsidiary.', ['endorsed', 'endured', 'enclosed', 'enforced'], 0, '取締役会は欧州子会社を設立する提案を全会一致で支持・承認した。', 'endorse(支持する・裏書きする)が正解。endure(耐える)、enclose(同封する)、enforce(施行する)。'],
+      ['t078', 3, 'Please refer to the ____ itinerary for details on hotel check-in times.', ['attached', 'attracted', 'attempted', 'attended'], 0, 'ホテルのチェックイン時刻の詳細は添付の旅程表をご参照ください。', 'attached(添付された)が正解。メール文面の定番。'],
+      ['t079', 3, 'The retail chain plans to ____ its store hours during the holiday season.', ['extend', 'intend', 'attend', 'pretend'], 0, 'その小売チェーンはホリデーシーズン中に営業時間を延長する計画だ。', 'extend(延長する)が正解。intend(意図する)、attend(出席する)、pretend(ふりをする)。'],
+      ['t080', 3, 'The merger created a ____ opportunity to expand our global market share.', ['lucrative', 'redundant', 'reluctant', 'fragile'], 0, 'その合併は世界市場シェアを拡大する収益性の高い機会を生み出した。', 'lucrative(儲かる・収益性の高い)が正解。redundant(余分な)、reluctant(気が進まない)、fragile(壊れやすい)。'],
+
+      // ----- Unit 5: ビジネス熟語・コロケーション・応答表現 (20問) -----
+      ['t081', 4, 'We are looking forward ____ meeting you at the trade show in Tokyo.', ['to', 'for', 'at', 'with'], 0, '東京の展示会でお会いできるのを楽しみにしております。', 'look forward to＋動名詞/名詞(〜を楽しみに待つ)。toは前置詞なので後ろにmeetingが来る。'],
+      ['t082', 4, 'The conference has been put ____ until next month due to scheduling conflicts.', ['off', 'out', 'away', 'down'], 0, '会議は日程の都合により来月まで延期された。', 'put off＝延期する(postpone)。put out(消火する・発表する)、put away(片付ける)。'],
+      ['t083', 4, 'Please get in ____ with our customer support team if the issue persists.', ['touch', 'reach', 'hand', 'line'], 0, '問題が続く場合はカスタマーサポートチームまでご連絡ください。', 'get in touch with〜(〜と連絡を取る)は超定番コロケーション。'],
+      ['t084', 4, 'Ms. Tanaka is currently in ____ of the entire Asia-Pacific marketing division.', ['charge', 'control', 'duty', 'power'], 0, '田中さんは現在、アジア太平洋マーケティング部門全体の責任者を務めている。', 'be in charge of〜(〜を担当している・責任者である)が正解。'],
+      ['t085', 4, 'We need to take customer feedback ____ account when redesigning the app.', ['into', 'onto', 'over', 'under'], 0, 'アプリを再設計する際、顧客のフィードバックを考慮に入れる必要がある。', 'take A into account(Aを考慮に入れる)が正解。'],
+      ['t086', 4, 'The IT department will carry ____ system upgrades this Saturday night.', ['out', 'on', 'off', 'up'], 0, 'IT部門は今週土曜の夜にシステムアップグレードを実施する予定だ。', 'carry out(実施する・遂行する)が正解。carry on(続ける)。'],
+      ['t087', 4, 'All participants must sign ____ at the reception desk upon arrival.', ['in', 'off', 'out', 'over'], 0, '全参加者は到着時に受付デスクで記名（受付登録）しなければならない。', 'sign in(受付で記名する・ログインする)が正解。'],
+      ['t088', 4, 'The product launch went smoothly, ____ to the dedication of the entire team.', ['thanks', 'owing', 'due', 'because'], 0, 'チーム全体の献身のおかげで、製品発売は順調に進んだ。', 'thanks to〜(〜のおかげで)。owing to/due toも前置詞句だがポジティブな感謝にはthanks toが自然。'],
+      ['t089', 4, 'We ran ____ of toner cartridges, so I ordered ten more this morning.', ['out', 'over', 'into', 'down'], 0, 'トナーカートリッジが切れたので、今朝10個追加注文した。', 'run out of〜(〜を使い果たす・切らす)が正解。'],
+      ['t090', 4, 'Please make ____ that all windows are locked before leaving the office.', ['sure', 'clear', 'right', 'safe'], 0, '退社前にすべての窓が施錠されているか必ず確認してください。', 'make sure that〜(〜であることを確かめる)が正解。'],
+      ['t091', 4, 'In ____ to your inquiry, we have attached our latest price list.', ['response', 'return', 'regard', 'respect'], 0, 'お問い合わせへのご回答として、最新の価格表を添付いたしました。', 'in response to〜(〜への返答として)が正解。in regard toは「〜に関して」。'],
+      ['t092', 4, 'The manager asked us to keep ____ of all travel expenses during the trip.', ['track', 'pace', 'hold', 'note'], 0, 'マネージャーは出張中のすべての旅費を記録しておくよう私たちに求めた。', 'keep track of〜(〜を記録する・把握し続ける)が正解。'],
+      ['t093', 4, 'Could you please ____ an eye on my luggage while I buy a train ticket?', ['keep', 'hold', 'take', 'put'], 0, '電車の切符を買う間、私の荷物を見ていてもらえますか？', 'keep an eye on〜(〜から目を離さない・見守る)が正解。'],
+      ['t094', 4, 'The new branch is scheduled to open ____ of schedule next Friday.', ['ahead', 'before', 'front', 'prior'], 0, '新支店は来週金曜日に予定より早くオープンする見込みだ。', 'ahead of schedule(予定より早く)はTOEIC頻出コロケーション。'],
+      ['t095', 4, 'A: "Would you mind reviewing this contract today?" B: "____, I can do it right now."', ['Not at all', 'Yes, please', 'Of course I mind', 'No, I would'], 0, 'A「今日この契約書を確認していただけますか？」B「全然構いませんよ、今すぐできます。」', 'Would you mind〜?に対して承諾するときは「Not at all(全く気にしません)」と否定形で答えるのが鉄則。'],
+      ['t096', 4, 'A: "How long will the server maintenance take?" B: "____."', ['About two hours', 'At 3:00 P.M.', 'In the server room', 'Yes, it was long'], 0, 'A「サーバのメンテナンスはどのくらいかかりますか？」B「約2時間です。」', 'How long(どれくらいの期間・時間)に対する適切な応答はAbout two hours。'],
+      ['t097', 4, 'The company is on the ____ of launching its first electric delivery van.', ['verge', 'edge', 'border', 'limit'], 0, 'その企業は初の電動配送バンを発売する瀬戸際（直前）にある。', 'on the verge of〜(まさに〜しようとしている)が正解。'],
+      ['t098', 4, 'We have to come ____ with a creative solution before tomorrow’s meeting.', ['up', 'out', 'over', 'across'], 0, '明日の会議までに創造的な解決策を考え出さなければならない。', 'come up with〜(〜を思いつく・考え出す)が正解。'],
+      ['t099', 4, 'Please let us know in ____ if you have any dietary restrictions.', ['advance', 'front', 'before', 'ahead'], 0, '食事制限がある場合は事前にご連絡ください。', 'in advance(前もって・事前に)はビジネス英語の超定番。'],
+      ['t100', 4, 'The sales team fell ____ of its annual revenue target by just two percent.', ['short', 'low', 'down', 'behind'], 0, '営業チームは年間売上目標にあとわずか2%届かなかった。', 'fall short of〜(〜に届かない・達しない)が正解。']
+    ];
+
+    const BUILTIN_QUESTIONS = RAW_QUESTIONS.map(r => ({
+      id: r[0],
+      category: CATEGORIES[r[1]],
+      catIdx: r[1],
+      question: r[2],
+      options: r[3],
+      answer: r[4],
+      translation: r[5],
+      explanation: r[6],
+      isCustom: false
+    }));
+
+    const DEFAULT_VOCAB = [
+      { id: 'v1', word: 'complimentary', meaning: '無料の（形容詞）例：complimentary shuttle service' },
+      { id: 'v2', word: 'reimbursement', meaning: '払い戻し・経費精算（名詞）例：tuition reimbursement' },
+      { id: 'v3', word: 'streamline', meaning: '合理化する・効率化する（動詞）例：streamline the process' }
+    ];
+
+    // =========================================================================
+    // 3. 柴犬キャラクター育成システム（6段階進化・インラインSVG）
+    // =========================================================================
+    const SHIBA_STAGES = [
+      { stage: 0, minLv: 1,  name: 'こいぬ見習い', desc: 'バンダナをつけた元気な豆柴。英語の冒険がスタート！' },
+      { stage: 1, minLv: 3,  name: '単語ハンター柴', desc: '虫眼鏡と赤いネクタイで頻出単語を次々と発見！' },
+      { stage: 2, minLv: 6,  name: 'オフィス柴', desc: 'メガネとYシャツ姿でビジネス英語を使いこなす。' },
+      { stage: 3, minLv: 10, name: 'バイリンガル部長柴', desc: 'スーツとヘッドセットで海外拠点と英語会議！' },
+      { stage: 4, minLv: 15, name: 'グローバル役員柴', desc: 'タキシードと地球儀バッジが輝く国際派エリート。' },
+      { stage: 5, minLv: 20, name: 'TOEIC 990 伝説のCEO柴', desc: '王冠とゴールドマントを纏う究極の英語マスター！' }
+    ];
+
+    function getShibaSvg(stageIdx, size = 76) {
+      // ベースのかわいい柴犬顔＋段階ごとの衣装・小物
+      const baseHead = `
+        <polygon points="24,44 30,18 45,34" fill="#d97706" stroke="#78350f" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="28,39 32,25 40,34" fill="#fde68a"/>
+        <polygon points="76,44 70,18 55,34" fill="#d97706" stroke="#78350f" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="72,39 68,25 60,34" fill="#fde68a"/>
+        <circle cx="50" cy="52" r="26" fill="#f59e0b" stroke="#78350f" stroke-width="2.8"/>
+        <ellipse cx="50" cy="60" rx="18" ry="14" fill="#fef3c7"/>
+        <circle cx="38" cy="48" r="3.4" fill="#1e293b"/>
+        <circle cx="62" cy="48" r="3.4" fill="#1e293b"/>
+        <circle cx="39.2" cy="46.8" r="1.2" fill="#ffffff"/>
+        <circle cx="63.2" cy="46.8" r="1.2" fill="#ffffff"/>
+        <ellipse cx="50" cy="55" rx="4.2" ry="3" fill="#1e293b"/>
+        <path d="M45 61 Q50 66 55 61" stroke="#1e293b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <circle cx="32" cy="57" r="3.5" fill="#fca5a5" opacity="0.65"/>
+        <circle cx="68" cy="57" r="3.5" fill="#fca5a5" opacity="0.65"/>
+      `;
+
+      const extras = [
+        // Stage 0: こいぬ見習い（緑バンダナ）
+        `<path d="M31 71 Q50 80 69 71 L63 85 L50 89 L37 85 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.4" stroke-linejoin="round"/>
+         <circle cx="50" cy="79" r="3" fill="#fef08a"/>`,
+        // Stage 1: 単語ハンター柴（赤ネクタイ＋虫眼鏡）
+        `<polygon points="45,73 55,73 53,90 50,94 47,90" fill="#ef4444" stroke="#991b1b" stroke-width="2" stroke-linejoin="round"/>
+         <circle cx="80" cy="64" r="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+         <line x1="87" y1="72" x2="94" y2="82" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>`,
+        // Stage 2: オフィス柴（メガネ＋Yシャツ＋ノートPC）
+        `<path d="M28 76 H72 L76 92 H24 Z" fill="#ffffff" stroke="#334155" stroke-width="2.4"/>
+         <polygon points="47,76 53,76 52,88 48,88" fill="#0284c7"/>
+         <circle cx="38" cy="48" r="7.5" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+         <circle cx="62" cy="48" r="7.5" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+         <line x1="45.5" y1="48" x2="54.5" y2="48" stroke="#1e293b" stroke-width="2.2"/>
+         <rect x="64" y="74" width="24" height="16" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="2"/>`,
+        // Stage 3: バイリンガル部長柴（紺スーツ＋ヘッドセット）
+        `<path d="M24 75 H76 L80 94 H20 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="2.4"/>
+         <polygon points="44,75 56,75 50,87" fill="#ffffff"/>
+         <polygon points="48,78 52,78 51,90 49,90" fill="#ef4444"/>
+         <path d="M24 46 A26 26 0 0 1 76 46" fill="none" stroke="#0f172a" stroke-width="3.2"/>
+         <rect x="19" y="42" width="7" height="14" rx="3" fill="#0ea5e9" stroke="#0f172a" stroke-width="2"/>
+         <path d="M23 56 Q28 65 40 63" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>`,
+        // Stage 4: グローバル役員柴（タキシード＋蝶ネクタイ＋地球儀バッジ）
+        `<path d="M22 75 H78 L82 95 H18 Z" fill="#0f172a" stroke="#020617" stroke-width="2.4"/>
+         <polygon points="42,75 58,75 50,88" fill="#ffffff"/>
+         <polygon points="43,78 50,81 43,84" fill="#ef4444"/>
+         <polygon points="57,78 50,81 57,84" fill="#ef4444"/>
+         <circle cx="68" cy="84" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+         <path d="M64 84 H72 M68 78 V90" stroke="#16a34a" stroke-width="1.3"/>`,
+        // Stage 5: TOEIC 990 伝説のCEO柴（王冠＋ゴールドマント＋輝き）
+        `<circle cx="50" cy="52" r="44" fill="#fef9c3" opacity="0.5"/>
+         <path d="M16 74 L26 95 H74 L84 74 Q50 82 16 74 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2.5"/>
+         <path d="M32 24 L37 10 L50 18 L63 10 L68 24 Z" fill="#facc15" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
+         <circle cx="50" cy="18" r="2.5" fill="#ef4444"/>
+         <text x="50" y="90" text-anchor="middle" font-size="10" font-weight="900" fill="#78350f">990</text>`
+      ];
+
+      const idx = Math.max(0, Math.min(stageIdx, extras.length - 1));
+      if (idx === 5) {
+        // Stage 5は背景オーラを後ろに、王冠とマントを前面に
+        return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="52" r="44" fill="#fef08a" opacity="0.45"/>
+          <circle cx="50" cy="52" r="39" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/>
+          ${baseHead}
+          <path d="M18 74 L26 94 H74 L82 74 Q50 82 18 74 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5"/>
+          <path d="M32 27 L37 11 L50 20 L63 11 L68 27 Z" fill="#facc15" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="50" cy="21" r="2.8" fill="#ef4444"/>
+          <text x="50" y="89" text-anchor="middle" font-size="10" font-weight="900" fill="#78350f">990</text>
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="91" rx="26" ry="5" fill="#cbd5e1" opacity="0.6"/>
+        ${baseHead}
+        ${extras[idx]}
+      </svg>`;
+    }
+
+    function calcLevelInfo(totalXp) {
+      let lv = 1;
+      let rem = Math.max(0, Math.floor(totalXp || 0));
+      while (true) {
+        const need = 40 + (lv - 1) * 15;
+        if (rem >= need) {
+          rem -= need;
+          lv++;
+        } else {
+          let stageIdx = 0;
+          for (let i = SHIBA_STAGES.length - 1; i >= 0; i--) {
+            if (lv >= SHIBA_STAGES[i].minLv) { stageIdx = i; break; }
+          }
+          return {
+            level: lv,
+            stageIdx,
+            stage: SHIBA_STAGES[stageIdx],
+            currentInLv: rem,
+            needForNext: need,
+            toNext: need - rem,
+            pct: Math.round((rem / need) * 100)
+          };
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. 状態管理 ＆ LocalStorage 永続化
+    // =========================================================================
+    let state = {
+      pet: {
+        name: 'コタロウ',
+        xp: 0,
+        maxStageUnlocked: 0
+      },
+      dailyGoal: 100,
+      todayDate: '',
+      todayXp: 0,
+      studyDates: [],        // ['YYYY-MM-DD', ...]
+      questionHistory: {},   // { [id]: { attempts, correct, lastResult } }
+      vocab: [],             // { id, word, meaning }
+      customQuestions: [],   // 自作問題配列
+      totalAnswered: 0,
+
+      // UI・セッション用（非永続）
+      currentTab: 'home',
+      lessonMode: 'random15',
+      shuffleOptions: true,
+      retryEnabled: true,
+      sessionQueue: [],
+      sessionIdx: 0,
+      sessionInitialCount: 0,
+      sessionFirstPassCorrect: 0,
+      sessionCombo: 0,
+      sessionEarnedXp: 0,
+      sessionWrongQueue: [],
+      isRetryPhase: false,
+      answeredCurrent: false
+    };
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadState() {
+      const today = getTodayStr();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          state.pet.name = (p.pet && p.pet.name) ? String(p.pet.name) : 'コタロウ';
+          state.pet.xp = (p.pet && Number(p.pet.xp)) ? Math.max(0, Number(p.pet.xp)) : 0;
+          const info = calcLevelInfo(state.pet.xp);
+          state.pet.maxStageUnlocked = Math.max(Number(p.pet && p.pet.maxStageUnlocked) || 0, info.stageIdx);
+          state.dailyGoal = [50, 100, 200].includes(Number(p.dailyGoal)) ? Number(p.dailyGoal) : 100;
+          state.todayDate = today;
+          state.todayXp = p.todayDate === today ? (Number(p.todayXp) || 0) : 0;
+          state.studyDates = Array.isArray(p.studyDates) ? p.studyDates : [];
+          state.questionHistory = (p.questionHistory && typeof p.questionHistory === 'object') ? p.questionHistory : {};
+          state.vocab = Array.isArray(p.vocab) ? p.vocab : [...DEFAULT_VOCAB];
+          state.customQuestions = Array.isArray(p.customQuestions) ? p.customQuestions : [];
+          state.totalAnswered = Number(p.totalAnswered) || 0;
+        } else {
+          state.todayDate = today;
+          state.vocab = [...DEFAULT_VOCAB];
+        }
+      } catch (e) {
+        state.todayDate = today;
+        state.vocab = [...DEFAULT_VOCAB];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          appId: APP_ID,
+          pet: state.pet,
+          dailyGoal: state.dailyGoal,
+          todayDate: state.todayDate,
+          todayXp: state.todayXp,
+          studyDates: state.studyDates,
+          questionHistory: state.questionHistory,
+          vocab: state.vocab,
+          customQuestions: state.customQuestions,
+          totalAnswered: state.totalAnswered
+        }));
+      } catch (e) {
+        showToast('データ保存に失敗しました');
+      }
+    }
+
+    function getAllQuestions() {
+      return [...BUILTIN_QUESTIONS, ...state.customQuestions];
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function calcStreak() {
+      const set = new Set(state.studyDates);
+      if (set.size === 0) return 0;
+      let streak = 0;
+      const d = new Date();
+      if (!set.has(getTodayStr())) d.setDate(d.getDate() - 1);
+      while (true) {
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        if (set.has(key)) { streak++; d.setDate(d.getDate() - 1); }
+        else break;
+      }
+      return streak;
+    }
+
+    function awardXp(amount, celebrate = true) {
+      if (amount <= 0) return { leveledUp: false, evolved: false };
+      const today = getTodayStr();
+      if (state.todayDate !== today) {
+        state.todayDate = today;
+        state.todayXp = 0;
+      }
+      if (!state.studyDates.includes(today)) {
+        state.studyDates.push(today);
+      }
+      const before = calcLevelInfo(state.pet.xp);
+      state.pet.xp += amount;
+      state.todayXp += amount;
+      const after = calcLevelInfo(state.pet.xp);
+      if (after.stageIdx > state.pet.maxStageUnlocked) {
+        state.pet.maxStageUnlocked = after.stageIdx;
+      }
+      saveState();
+      renderHeader();
+
+      const leveledUp = after.level > before.level;
+      const evolved = after.stageIdx > before.stageIdx;
+      if (celebrate && (leveledUp || evolved)) {
+        openLevelUpModal(before, after, evolved);
+      }
+      return { leveledUp, evolved, before, after };
+    }
+
+    // 英語音声読み上げ（Web Speech API・非対応環境でも安全動作）
+    function speakEnglish(text) {
+      try {
+        if (!('speechSynthesis' in window)) {
+          showToast('このブラウザは音声読み上げに非対応です');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const clean = String(text || '').replace(/_{2,}/g, ' blank ');
+        const uttr = new SpeechSynthesisUtterance(clean);
+        uttr.lang = 'en-US';
+        uttr.rate = 0.95;
+        window.speechSynthesis.speak(uttr);
+      } catch (e) {
+        showToast('音声再生できませんでした');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('app-toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function openModal(html) {
+      document.getElementById('app-modal-content').innerHTML = html;
+      document.getElementById('app-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('app-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 5. ヘッダー・タブ切替・ホーム（パス）描画
+    // =========================================================================
+    function renderHeader() {
+      const info = calcLevelInfo(state.pet.xp);
+      const todayXp = state.todayDate === getTodayStr() ? state.todayXp : 0;
+      document.getElementById('hdr-streak').textContent = `${calcStreak()}日`;
+      document.getElementById('hdr-daily-xp').textContent = `${todayXp} / ${state.dailyGoal} XP`;
+      document.getElementById('hdr-level').textContent = `Lv.${info.level}`;
+    }
+
+    function switchTab(tab) {
+      state.currentTab = tab;
+      document.getElementById('feedback-sheet').classList.add('hidden');
+      ['home', 'lesson', 'vocab', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'home') renderHome();
+      if (tab === 'lesson' && state.sessionQueue.length === 0) showLessonSetup();
+      if (tab === 'vocab') renderVocabList();
+      if (tab === 'settings') renderSettings();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function renderHome() {
+      renderHeader();
+      const info = calcLevelInfo(state.pet.xp);
+      const todayXp = state.todayDate === getTodayStr() ? state.todayXp : 0;
+
+      // キャラカード
+      document.getElementById('home-pet-svg').innerHTML = getShibaSvg(info.stageIdx, 78);
+      document.getElementById('home-pet-name').textContent = state.pet.name;
+      document.getElementById('home-pet-lv-tag').textContent = `Lv.${info.level}`;
+      document.getElementById('home-pet-stage').textContent = info.stage.name;
+      document.getElementById('home-pet-next-xp').textContent = `次のLvまで ${info.toNext} XP`;
+      document.getElementById('home-pet-total-xp').textContent = `累計 ${state.pet.xp} XP`;
+      document.getElementById('home-pet-xp-bar').style.width = `${info.pct}%`;
+
+      const speechEl = document.getElementById('home-pet-speech');
+      if (todayXp >= state.dailyGoal) {
+        speechEl.textContent = `「やったー！今日の目標 ${state.dailyGoal} XP 達成だワン！🎉」`;
+      } else if (todayXp > 0) {
+        speechEl.textContent = `「いい調子だワン！目標まであと ${state.dailyGoal - todayXp} XP！」`;
+      } else {
+        speechEl.textContent = '「ワン！今日も英語を1問解いて、一緒にレベルアップしよう！」';
+      }
+
+      // デイリー目標
+      const dailyPct = Math.min(100, Math.round((todayXp / state.dailyGoal) * 100));
+      document.getElementById('home-daily-status').textContent = `${todayXp} / ${state.dailyGoal} XP (${dailyPct}%)`;
+      document.getElementById('home-daily-bar').style.width = `${dailyPct}%`;
+      document.getElementById('home-total-pool-badge').textContent = `全${getAllQuestions().length}問`;
+
+      // Duolingo風 5ユニット学習パス
+      const pathEl = document.getElementById('home-unit-path');
+      const r = 22;
+      const circ = 2 * Math.PI * r;
+
+      pathEl.innerHTML = CATEGORIES.map((cat, idx) => {
+        const qs = BUILTIN_QUESTIONS.filter(q => q.category === cat);
+        const cleared = qs.filter(q => state.questionHistory[q.id] && state.questionHistory[q.id].lastResult === 'correct').length;
+        const pct = Math.round((cleared / qs.length) * 100);
+        const offset = circ - (pct / 100) * circ;
+        const isDone = cleared === qs.length;
+        const meta = UNIT_META[idx];
+
+        return `
+          <div class="path-node-wrap">
+            ${idx > 0 ? `<div class="path-connector ${isDone ? 'done' : ''}"></div>` : ''}
+            <button type="button" class="unit-node-btn ${isDone ? 'completed' : ''}" onclick="startUnitPathLesson(${idx})">
+              <div class="ring-wrap">
+                <svg width="56" height="56" viewBox="0 0 56 56">
+                  <circle cx="28" cy="28" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="5"/>
+                  <circle cx="28" cy="28" r="${r}" fill="none" stroke="${isDone ? '#16a34a' : '#22c55e'}" stroke-width="5"
+                    stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round"
+                    transform="rotate(-90 28 28)"/>
+                </svg>
+                <span class="ring-center-label">${isDone ? '✓' : pct + '%'}</span>
+              </div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:14px; font-weight:800; color:var(--text);">${escapeHtml(meta.title)}</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${escapeHtml(meta.sub)}</div>
+                <div style="font-size:11px; font-weight:800; color:var(--primary-dark); margin-top:4px;">クリア ${cleared} / ${qs.length}問 ・ 10問レッスン開始 →</div>
+              </div>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // キャラ名前変更・進化図鑑・レベルアップ祝福
+    function openPetNameModal() {
+      openModal(`
+        <div class="flex-between" style="margin-bottom:12px;">
+          <h3 class="card-title" style="margin:0;">柴犬の名前を変更</h3>
+          <button type="button" class="btn btn-secondary btn-sm" style="box-shadow:none;" onclick="closeModal()">閉じる</button>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="form-label">新しい名前（12文字まで）</label>
+          <input type="text" id="pet-name-input" class="form-control" maxlength="12" value="${escapeHtml(state.pet.name)}" />
+        </div>
+        <button type="button" class="btn btn-primary btn-block" onclick="savePetName()">保存する</button>
+      `);
+    }
+
+    function savePetName() {
+      const val = document.getElementById('pet-name-input').value.trim();
+      if (!val) { showToast('名前を入力してください'); return; }
+      state.pet.name = val;
+      saveState();
+      closeModal();
+      renderHome();
+      showToast(`名前を「${val}」に変更しました`);
+    }
+
+    function openPetDexModal() {
+      const info = calcLevelInfo(state.pet.xp);
+      const maxU = Math.max(state.pet.maxStageUnlocked, info.stageIdx);
+      const cards = SHIBA_STAGES.map(st => {
+        const unlocked = st.stage <= maxU;
+        return `
+          <div class="dex-item ${unlocked ? 'unlocked' : ''}">
+            <div class="${unlocked ? '' : 'dex-silhouette'}" style="display:flex; justify-content:center; margin-bottom:6px;">
+              ${getShibaSvg(st.stage, 64)}
+            </div>
+            <div style="font-size:11px; font-weight:800; color:var(--primary);">Lv.${st.minLv}〜</div>
+            <div style="font-size:12px; font-weight:800; margin-top:2px;">${unlocked ? escapeHtml(st.name) : '？？？'}</div>
+            <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">${unlocked ? escapeHtml(st.desc) : `Lv.${st.minLv}で解放`}</div>
+          </div>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="flex-between" style="margin-bottom:6px;">
+          <h3 class="card-title" style="margin:0;">柴犬 進化図鑑（${maxU + 1} / ${SHIBA_STAGES.length}）</h3>
+          <button type="button" class="btn btn-secondary btn-sm" style="box-shadow:none;" onclick="closeModal()">閉じる</button>
+        </div>
+        <p class="card-sub">英語の問題を解いてXPを貯めると、コタロウが進化します！</p>
+        <div class="dex-grid">${cards}</div>
+      `);
+    }
+
+    function openLevelUpModal(before, after, evolved) {
+      openModal(`
+        <div style="text-align:center;">
+          <div style="font-size:13px; font-weight:800; color:${evolved ? '#d97706' : 'var(--primary)'}; margin-bottom:4px;">
+            ${evolved ? '✨ EVOLVED! 進化しました！ ✨' : '🎉 LEVEL UP! 🎉'}
+          </div>
+          <h3 style="font-size:20px; font-weight:800; margin:0 0 12px;">
+            ${escapeHtml(state.pet.name)} が Lv.${after.level} になった！
+          </h3>
+          <div style="display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:12px;">
+            ${evolved ? `<div style="opacity:0.5;">${getShibaSvg(before.stageIdx, 64)}</div><div style="font-size:20px; font-weight:800; color:var(--primary);">→</div>` : ''}
+            <div class="pet-bounce">${getShibaSvg(after.stageIdx, 96)}</div>
+          </div>
+          <div style="background:var(--primary-light); border:1.5px solid var(--primary-border); border-radius:14px; padding:10px; margin-bottom:16px;">
+            <div style="font-size:14px; font-weight:800; color:var(--primary-dark);">${escapeHtml(after.stage.name)}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml(after.stage.desc)}</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" onclick="closeModal()">すごい！続ける</button>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 6. レッスン（演習・フィードバックシート・間違い直しリトライ）
+    // =========================================================================
+    function quickStartLesson(mode) {
+      switchTab('lesson');
+      document.getElementById('lesson-cat-select').value = 'すべて';
+      selectLessonMode(mode);
+      startLessonSession();
+    }
+
+    function startUnitPathLesson(catIdx) {
+      switchTab('lesson');
+      document.getElementById('lesson-cat-select').value = CATEGORIES[catIdx];
+      selectLessonMode('unit10');
+      startLessonSession();
+    }
+
+    function selectLessonMode(mode) {
+      state.lessonMode = mode;
+      document.querySelectorAll('#lesson-mode-grid .mode-card').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      updateLessonTargetInfo();
+    }
+
+    function getCandidateQuestions() {
+      const cat = document.getElementById('lesson-cat-select').value;
+      if (cat === '自作問題のみ') return [...state.customQuestions];
+      const all = getAllQuestions();
+      if (cat === 'すべて') return all;
+      return all.filter(q => q.category === cat);
+    }
+
+    function updateLessonTargetInfo() {
+      const pool = getCandidateQuestions();
+      let cnt = pool.length;
+      if (state.lessonMode === 'random15' || state.lessonMode === 'weak15') cnt = Math.min(15, pool.length);
+      if (state.lessonMode === 'random5') cnt = Math.min(5, pool.length);
+      if (state.lessonMode === 'unit10') cnt = Math.min(10, pool.length);
+      document.getElementById('lesson-target-info').textContent =
+        pool.length === 0 ? '該当する問題がありません' : `出題予定：${cnt}問（対象プール：${pool.length}問）`;
+    }
+
+    function showLessonSetup() {
+      state.sessionQueue = [];
+      document.getElementById('feedback-sheet').classList.add('hidden');
+      document.getElementById('lesson-setup-view').classList.remove('hidden');
+      document.getElementById('lesson-play-view').classList.add('hidden');
+      document.getElementById('lesson-result-view').classList.add('hidden');
+      document.getElementById('lesson-pool-sub').textContent =
+        `内蔵${BUILTIN_QUESTIONS.length}問＋自作${state.customQuestions.length}問（計${getAllQuestions().length}問）`;
+      updateLessonTargetInfo();
+    }
+
+    function prepareQuestionInstance(q) {
+      if (!state.shuffleOptions) return { ...q };
+      const indexed = q.options.map((text, idx) => ({ text, isAns: idx === q.answer }));
+      const shuffled = shuffleArray(indexed);
+      return {
+        ...q,
+        options: shuffled.map(o => o.text),
+        answer: shuffled.findIndex(o => o.isAns)
+      };
+    }
+
+    function startLessonSession() {
+      let pool = getCandidateQuestions();
+      if (pool.length === 0) {
+        showToast('対象の問題がありません');
+        return;
+      }
+
+      if (state.lessonMode === 'random15') {
+        pool = shuffleArray(pool).slice(0, 15);
+      } else if (state.lessonMode === 'weak15') {
+        const weak = shuffleArray(pool.filter(q => {
+          const h = state.questionHistory[q.id];
+          return !h || h.lastResult !== 'correct';
+        }));
+        const cleared = shuffleArray(pool.filter(q => {
+          const h = state.questionHistory[q.id];
+          return h && h.lastResult === 'correct';
+        }));
+        pool = [...weak, ...cleared].slice(0, 15);
+      } else if (state.lessonMode === 'random5') {
+        pool = shuffleArray(pool).slice(0, 5);
+      } else if (state.lessonMode === 'unit10') {
+        const weak = shuffleArray(pool.filter(q => {
+          const h = state.questionHistory[q.id];
+          return !h || h.lastResult !== 'correct';
+        }));
+        const cleared = shuffleArray(pool.filter(q => {
+          const h = state.questionHistory[q.id];
+          return h && h.lastResult === 'correct';
+        }));
+        pool = [...weak, ...cleared].slice(0, 10);
+      }
+
+      state.sessionQueue = pool.map(prepareQuestionInstance);
+      state.sessionInitialCount = state.sessionQueue.length;
+      state.sessionIdx = 0;
+      state.sessionFirstPassCorrect = 0;
+      state.sessionCombo = 0;
+      state.sessionEarnedXp = 0;
+      state.sessionWrongQueue = [];
+      state.isRetryPhase = false;
+      state.answeredCurrent = false;
+
+      document.getElementById('lesson-setup-view').classList.add('hidden');
+      document.getElementById('lesson-result-view').classList.add('hidden');
+      document.getElementById('lesson-play-view').classList.remove('hidden');
+      renderPlayQuestion();
+    }
+
+    function abortLesson() {
+      document.getElementById('feedback-sheet').classList.add('hidden');
+      showLessonSetup();
+    }
+
+    function renderPlayQuestion() {
+      const q = state.sessionQueue[state.sessionIdx];
+      const total = state.sessionQueue.length;
+      const petInfo = calcLevelInfo(state.pet.xp);
+      state.answeredCurrent = false;
+
+      document.getElementById('feedback-sheet').classList.add('hidden');
+      document.getElementById('play-progress-bar').style.width = `${Math.round((state.sessionIdx / total) * 100)}%`;
+      document.getElementById('play-combo-pill').textContent = `🔥 ${state.sessionCombo}`;
+
+      const catTag = document.getElementById('play-cat-tag');
+      if (state.isRetryPhase) {
+        catTag.textContent = '🔁 間違い直しタイム';
+        catTag.className = 'tag retry';
+      } else {
+        catTag.textContent = q.category;
+        catTag.className = 'tag';
+      }
+
+      document.getElementById('play-step-text').textContent = `${state.sessionIdx + 1} / ${total}`;
+      document.getElementById('play-mini-pet').innerHTML = getShibaSvg(petInfo.stageIdx, 50);
+      document.getElementById('play-pet-prompt').textContent = state.isRetryPhase
+        ? 'さっき間違えた問題にリベンジしよう！正解で +5 XP！'
+        : '空欄に入る最も適切な英語を選ぼう！';
+
+      document.getElementById('play-question-text').textContent = q.question;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('play-options-wrap').innerHTML = q.options.map((opt, i) => `
+        <button type="button" class="quiz-option-btn" id="q-opt-${i}" onclick="submitLessonAnswer(${i})">
+          <span class="opt-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      `).join('');
+    }
+
+    function speakCurrentQuestion() {
+      const q = state.sessionQueue[state.sessionIdx];
+      if (!q) return;
+      const text = state.answeredCurrent
+        ? q.question.replace(/_{2,}/g, q.options[q.answer])
+        : q.question;
+      speakEnglish(text);
+    }
+
+    function submitLessonAnswer(selectedIdx) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+
+      const q = state.sessionQueue[state.sessionIdx];
+      const isCorrect = selectedIdx === q.answer;
+      let gainXp = 0;
+
+      if (state.isRetryPhase) {
+        if (isCorrect) {
+          gainXp = 5;
+          // 履歴もクリアへ更新
+          if (state.questionHistory[q.id]) {
+            state.questionHistory[q.id].lastResult = 'correct';
+          }
+        } else {
+          // 間違い直しでも間違えたら最後尾へ戻す
+          state.sessionQueue.push(prepareQuestionInstance(q));
+        }
+      } else {
+        state.totalAnswered++;
+        if (!state.questionHistory[q.id]) {
+          state.questionHistory[q.id] = { attempts: 0, correct: 0, lastResult: '' };
+        }
+        state.questionHistory[q.id].attempts++;
+        if (isCorrect) {
+          state.questionHistory[q.id].correct++;
+          state.questionHistory[q.id].lastResult = 'correct';
+          state.sessionFirstPassCorrect++;
+          state.sessionCombo++;
+          const comboBonus = state.sessionCombo >= 2 ? Math.min(state.sessionCombo - 1, 5) * 3 : 0;
+          gainXp = 15 + comboBonus;
+        } else {
+          state.questionHistory[q.id].lastResult = 'wrong';
+          state.sessionCombo = 0;
+          gainXp = 5;
+          if (state.retryEnabled) {
+            state.sessionWrongQueue.push(q);
+          }
+        }
+      }
+
+      state.sessionEarnedXp += gainXp;
+      if (gainXp > 0) awardXp(gainXp, true);
+      else saveState();
+
+      // 選択肢ボタン色変更
+      q.options.forEach((_, i) => {
+        const btn = document.getElementById(`q-opt-${i}`);
+        btn.disabled = true;
+        if (i === q.answer) btn.classList.add('correct');
+        else if (i === selectedIdx && !isCorrect) btn.classList.add('wrong');
+      });
+
+      document.getElementById('play-combo-pill').textContent = `🔥 ${state.sessionCombo}`;
+      document.getElementById('play-progress-bar').style.width =
+        `${Math.round(((state.sessionIdx + 1) / state.sessionQueue.length) * 100)}%`;
+
+      // Duolingo風フィードバックシート表示
+      const sheet = document.getElementById('feedback-sheet');
+      sheet.className = `feedback-sheet ${isCorrect ? 'is-correct' : 'is-wrong'}`;
+      document.getElementById('fb-title').textContent = isCorrect
+        ? (state.isRetryPhase ? '🎉 リベンジ正解！' : (state.sessionCombo >= 2 ? `🔥 ${state.sessionCombo}連続正解！` : '⭕ 正解！'))
+        : '❌ おしい！もう一度確認しよう';
+      document.getElementById('fb-title').style.color = isCorrect ? 'var(--primary-dark)' : 'var(--danger-text)';
+      document.getElementById('fb-xp-badge').textContent = gainXp > 0 ? `+${gainXp} XP` : 'リトライ';
+      document.getElementById('fb-correct-ans').textContent = `正解：${q.options[q.answer]}`;
+      document.getElementById('fb-translation').textContent = `訳：${q.translation}`;
+      document.getElementById('fb-explanation').textContent = q.explanation;
+
+      const nextBtn = document.getElementById('fb-next-btn');
+      nextBtn.className = `btn btn-block ${isCorrect ? 'btn-primary' : 'btn-yellow'}`;
+      nextBtn.textContent = (state.sessionIdx + 1 < state.sessionQueue.length)
+        ? '次へ進む'
+        : (!state.isRetryPhase && state.sessionWrongQueue.length > 0 ? '間違い直しタイムへ →' : 'レッスン完了！');
+    }
+
+    function nextLessonStep() {
+      document.getElementById('feedback-sheet').classList.add('hidden');
+      if (state.sessionIdx + 1 < state.sessionQueue.length) {
+        state.sessionIdx++;
+        renderPlayQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (!state.isRetryPhase && state.sessionWrongQueue.length > 0) {
+        // 間違い直しフェーズへ移行
+        state.isRetryPhase = true;
+        state.sessionQueue = state.sessionWrongQueue.map(prepareQuestionInstance);
+        state.sessionWrongQueue = [];
+        state.sessionIdx = 0;
+        showToast(`間違い直しタイム！全${state.sessionQueue.length}問`);
+        renderPlayQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        finishLesson();
+      }
+    }
+
+    function finishLesson() {
+      const info = calcLevelInfo(state.pet.xp);
+      document.getElementById('lesson-play-view').classList.add('hidden');
+      document.getElementById('lesson-result-view').classList.remove('hidden');
+      document.getElementById('result-pet-svg').innerHTML = getShibaSvg(info.stageIdx, 96);
+      document.getElementById('result-score-text').textContent =
+        `${state.sessionFirstPassCorrect} / ${state.sessionInitialCount} 問 初回正解`;
+      document.getElementById('result-xp-text').textContent = `今回の獲得：+${state.sessionEarnedXp} XP`;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function saveCurrentToVocab() {
+      const q = state.sessionQueue[state.sessionIdx];
+      if (!q) return;
+      const word = q.options[q.answer];
+      if (state.vocab.some(v => v.word.toLowerCase() === word.toLowerCase())) {
+        showToast('すでに単語帳に登録されています');
+        return;
+      }
+      state.vocab.unshift({
+        id: 'v_' + Date.now(),
+        word,
+        meaning: `${q.translation}（${q.category}）`
+      });
+      awardXp(10, true);
+      showToast(`「${word}」を単語帳に登録（+10 XP！）`);
+    }
+
+    // =========================================================================
+    // 7. 単語帳（メモ）
+    // =========================================================================
+    function renderVocabList() {
+      const kw = document.getElementById('vocab-search').value.trim().toLowerCase();
+      const masked = document.getElementById('toggle-vocab-mask').checked;
+      const list = state.vocab.filter(v =>
+        !kw || v.word.toLowerCase().includes(kw) || v.meaning.toLowerCase().includes(kw)
+      );
+
+      const wrap = document.getElementById('vocab-list-wrap');
+      if (list.length === 0) {
+        wrap.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted); font-size:13px;">該当する単語がありません</div>';
+        return;
+      }
+
+      wrap.innerHTML = list.map(v => `
+        <div class="card">
+          <div class="flex-between">
+            <div class="flex-row">
+              <span style="font-size:17px; font-weight:800; color:var(--text);">${escapeHtml(v.word)}</span>
+              <button type="button" class="btn-audio" style="padding:3px 9px; min-height:28px;" onclick="speakEnglish('${escapeHtml(v.word).replace(/'/g, "\\'")}')">🔊</button>
+            </div>
+            <div class="flex-row">
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:30px; padding:3px 8px; box-shadow:none;" onclick="openVocabModal('${v.id}')">編集</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" style="min-height:30px; padding:3px 8px;" onclick="deleteVocab('${v.id}')">削除</button>
+            </div>
+          </div>
+          <div class="vocab-meaning ${masked ? 'masked' : ''}" onclick="this.classList.toggle('masked')">
+            ${escapeHtml(v.meaning)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openVocabModal(editId = null) {
+      const target = editId ? state.vocab.find(v => v.id === editId) : null;
+      openModal(`
+        <div class="flex-between" style="margin-bottom:12px;">
+          <h3 class="card-title" style="margin:0;">${target ? '単語を編集' : '単語・フレーズを登録（+10 XP）'}</h3>
+          <button type="button" class="btn btn-secondary btn-sm" style="box-shadow:none;" onclick="closeModal()">閉じる</button>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="form-label">英単語・フレーズ *</label>
+          <input type="text" id="vf-word" class="form-control" value="${target ? escapeHtml(target.word) : ''}" placeholder="例：ahead of schedule" />
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="form-label">意味・メモ *</label>
+          <textarea id="vf-meaning" class="form-control" placeholder="例：予定より早く">${target ? escapeHtml(target.meaning) : ''}</textarea>
+        </div>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveVocab('${editId || ''}')">${target ? '更新する' : '登録する'}</button>
+      `);
+    }
+
+    function saveVocab(editId) {
+      const word = document.getElementById('vf-word').value.trim();
+      const meaning = document.getElementById('vf-meaning').value.trim();
+      if (!word || !meaning) { showToast('英単語と意味を入力してください'); return; }
+      if (editId) {
+        const t = state.vocab.find(v => v.id === editId);
+        if (t) { t.word = word; t.meaning = meaning; }
+        saveState();
+        showToast('単語を更新しました');
+      } else {
+        state.vocab.unshift({ id: 'v_' + Date.now(), word, meaning });
+        awardXp(10, true);
+        showToast('単語を登録しました（+10 XP！）');
+      }
+      closeModal();
+      renderVocabList();
+    }
+
+    function deleteVocab(id) {
+      state.vocab = state.vocab.filter(v => v.id !== id);
+      saveState();
+      renderVocabList();
+      showToast('単語を削除しました');
+    }
+
+    // =========================================================================
+    // 8. 管理・設定（統計・目標XP・自作問題・JSONバックアップ＆appId検証）
+    // =========================================================================
+    function renderSettings() {
+      const allQ = getAllQuestions();
+      const cleared = BUILTIN_QUESTIONS.filter(q => state.questionHistory[q.id] && state.questionHistory[q.id].lastResult === 'correct').length;
+
+      document.getElementById('stat-total-ans').textContent = state.totalAnswered;
+      document.getElementById('stat-cleared').textContent = `${cleared}/${BUILTIN_QUESTIONS.length}`;
+      document.getElementById('stat-total-xp').textContent = state.pet.xp;
+
+      // 5カテゴリ別正答率バー
+      document.getElementById('settings-cat-bars').innerHTML = CATEGORIES.map(cat => {
+        const qs = allQ.filter(q => q.category === cat);
+        let att = 0, cor = 0;
+        qs.forEach(q => {
+          const h = state.questionHistory[q.id];
+          if (h) { att += h.attempts; cor += h.correct; }
+        });
+        const pct = att > 0 ? Math.round((cor / att) * 100) : 0;
+        return `
+          <div style="margin-top:10px;">
+            <div class="flex-between" style="font-size:12px; font-weight:700; margin-bottom:4px;">
+              <span>${escapeHtml(cat)}</span>
+              <span style="color:var(--text-muted);">${att > 0 ? `${pct}% (${cor}/${att})` : '未回答'}</span>
+            </div>
+            <div class="progress-track" style="height:8px;">
+              <div class="progress-fill" style="width:${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // デイリー目標ボタンハイライト
+      document.querySelectorAll('#daily-goal-btns button').forEach(btn => {
+        const g = Number(btn.dataset.goal);
+        btn.className = `btn btn-sm ${g === state.dailyGoal ? 'btn-primary' : 'btn-secondary'}`;
+      });
+
+      // 自作問題一覧
+      document.getElementById('settings-custom-count').textContent = state.customQuestions.length;
+      const cqWrap = document.getElementById('settings-custom-list');
+      if (state.customQuestions.length === 0) {
+        cqWrap.innerHTML = '<p style="text-align:center; font-size:12px; color:var(--text-muted); padding:8px 0;">自作問題はまだ登録されていません。</p>';
+      } else {
+        cqWrap.innerHTML = state.customQuestions.map(q => `
+          <div class="list-item flex-between">
+            <div style="flex:1; min-width:0;">
+              <span class="tag">${escapeHtml(q.category)}</span>
+              <div style="font-size:13px; font-weight:700; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(q.question)}</div>
+            </div>
+            <div class="flex-row" style="flex-shrink:0;">
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:30px; padding:3px 8px; box-shadow:none;" onclick="openCustomQuestionModal('${q.id}')">編集</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" style="min-height:30px; padding:3px 8px;" onclick="deleteCustomQuestion('${q.id}')">削除</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function setDailyGoal(goal) {
+      state.dailyGoal = goal;
+      saveState();
+      renderHeader();
+      renderSettings();
+      showToast(`1日の目標を ${goal} XP に設定しました`);
+    }
+
+    function openCustomQuestionModal(editId = null) {
+      const target = editId ? state.customQuestions.find(q => q.id === editId) : null;
+      const catOpts = CATEGORIES.map(c =>
+        `<option value="${c}" ${target && target.category === c ? 'selected' : ''}>${c}</option>`
+      ).join('');
+      const letters = ['A', 'B', 'C', 'D'];
+
+      openModal(`
+        <div class="flex-between" style="margin-bottom:12px;">
+          <h3 class="card-title" style="margin:0;">${target ? '自作問題を編集' : '自作TOEIC問題を追加（+10 XP）'}</h3>
+          <button type="button" class="btn btn-secondary btn-sm" style="box-shadow:none;" onclick="closeModal()">閉じる</button>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="form-label">カテゴリ</label>
+          <select id="cq-cat" class="form-control">${catOpts}</select>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="form-label">英文（空欄は ____ ）*</label>
+          <textarea id="cq-q" class="form-control" placeholder="例：The meeting was ____ until Friday.">${target ? escapeHtml(target.question) : ''}</textarea>
+        </div>
+        ${letters.map((l, i) => `
+          <div class="flex-row" style="margin-bottom:8px;">
+            <label style="font-size:12px; font-weight:800; display:flex; align-items:center; gap:4px; white-space:nowrap;">
+              <input type="radio" name="cq-ans" value="${i}" ${(target ? target.answer === i : i === 0) ? 'checked' : ''} /> ${l}
+            </label>
+            <input type="text" id="cq-opt-${i}" class="form-control" value="${target ? escapeHtml(target.options[i]) : ''}" placeholder="選択肢 ${l}" />
+          </div>
+        `).join('')}
+        <div style="margin-bottom:10px;">
+          <label class="form-label">日本語訳 *</label>
+          <input type="text" id="cq-trans" class="form-control" value="${target ? escapeHtml(target.translation) : ''}" placeholder="自然な日本語訳" />
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="form-label">解説 *</label>
+          <textarea id="cq-exp" class="form-control" placeholder="正解の根拠やポイント">${target ? escapeHtml(target.explanation) : ''}</textarea>
+        </div>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveCustomQuestion('${editId || ''}')">${target ? '更新する' : '追加する'}</button>
+      `);
+    }
+
+    function saveCustomQuestion(editId) {
+      const category = document.getElementById('cq-cat').value;
+      const question = document.getElementById('cq-q').value.trim();
+      const translation = document.getElementById('cq-trans').value.trim();
+      const explanation = document.getElementById('cq-exp').value.trim();
+      const ansRadio = document.querySelector('input[name="cq-ans"]:checked');
+      const answer = ansRadio ? parseInt(ansRadio.value, 10) : 0;
+      const options = [0, 1, 2, 3].map(i => document.getElementById(`cq-opt-${i}`).value.trim());
+
+      if (!question || !translation || !explanation || options.some(o => !o)) {
+        showToast('すべての必須項目を入力してください');
+        return;
+      }
+
+      if (editId) {
+        const t = state.customQuestions.find(q => q.id === editId);
+        if (t) {
+          t.category = category; t.question = question; t.options = options;
+          t.answer = answer; t.translation = translation; t.explanation = explanation;
+        }
+        saveState();
+        showToast('自作問題を更新しました');
+      } else {
+        state.customQuestions.unshift({
+          id: 'tcq_' + Date.now(),
+          category, question, options, answer, translation, explanation, isCustom: true
+        });
+        awardXp(10, true);
+        showToast('自作問題を追加しました（+10 XP！）');
+      }
+      closeModal();
+      renderSettings();
+      renderHome();
+    }
+
+    function deleteCustomQuestion(id) {
+      state.customQuestions = state.customQuestions.filter(q => q.id !== id);
+      saveState();
+      renderSettings();
+      renderHome();
+      showToast('自作問題を削除しました');
+    }
+
+    // JSONバックアップ（appId: "toeic_duo_v1" 付与 ＆ 復元時検証）
+    function getBackupString() {
+      return JSON.stringify({
+        appId: APP_ID,
+        exportedAt: new Date().toISOString(),
+        pet: state.pet,
+        dailyGoal: state.dailyGoal,
+        todayDate: state.todayDate,
+        todayXp: state.todayXp,
+        studyDates: state.studyDates,
+        questionHistory: state.questionHistory,
+        vocab: state.vocab,
+        customQuestions: state.customQuestions,
+        totalAnswered: state.totalAnswered
+      }, null, 2);
+    }
+
+    function copyBackupJson() {
+      const ta = document.createElement('textarea');
+      ta.value = getBackupString();
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('TOEICバックアップJSONをコピーしました');
+      } catch (e) {
+        showToast('コピーに失敗しました');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadBackupJson() {
+      const blob = new Blob([getBackupString()], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `toeic_duo_backup_${getTodayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('バックアップファイルを保存しました');
+    }
+
+    function openImportModal() {
+      openModal(`
+        <div class="flex-between" style="margin-bottom:10px;">
+          <h3 class="card-title" style="margin:0;">JSONからデータを復元</h3>
+          <button type="button" class="btn btn-secondary btn-sm" style="box-shadow:none;" onclick="closeModal()">閉じる</button>
+        </div>
+        <p class="card-sub" style="margin-bottom:10px;">appId: "toeic_duo_v1" のバックアップのみ復元できます。</p>
+        <input type="file" accept=".json,application/json" class="form-control" style="margin-bottom:10px;" onchange="handleImportFile(event)" />
+        <textarea id="import-json-area" class="form-control" rows="5" placeholder='{"appId": "toeic_duo_v1", ...}' style="margin-bottom:12px;"></textarea>
+        <button type="button" class="btn btn-primary btn-block" onclick="executeImport()">このデータで復元する</button>
+      `);
+    }
+
+    function handleImportFile(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { document.getElementById('import-json-area').value = ev.target.result; };
+      r.readAsText(f);
+    }
+
+    function executeImport() {
+      try {
+        const parsed = JSON.parse(document.getElementById('import-json-area').value.trim());
+        if (parsed.appId !== APP_ID) {
+          showToast('エラー：別アプリ（SC版等）のJSONのため復元できません');
+          return;
+        }
+        if (parsed.pet) state.pet = parsed.pet;
+        if (parsed.dailyGoal) state.dailyGoal = parsed.dailyGoal;
+        if (parsed.todayDate) state.todayDate = parsed.todayDate;
+        if (typeof parsed.todayXp === 'number') state.todayXp = parsed.todayXp;
+        if (Array.isArray(parsed.studyDates)) state.studyDates = parsed.studyDates;
+        if (parsed.questionHistory) state.questionHistory = parsed.questionHistory;
+        if (Array.isArray(parsed.vocab)) state.vocab = parsed.vocab;
+        if (Array.isArray(parsed.customQuestions)) state.customQuestions = parsed.customQuestions;
+        if (typeof parsed.totalAnswered === 'number') state.totalAnswered = parsed.totalAnswered;
+        saveState();
+        closeModal();
+        renderHome();
+        renderSettings();
+        showToast('TOEICデータを復元しました！');
+      } catch (e) {
+        showToast('JSONの形式が正しくありません');
+      }
+    }
+
+    function openResetModal() {
+      openModal(`
+        <h3 class="card-title" style="color:var(--danger-text); margin-bottom:8px;">TOEICデータを初期化しますか？</h3>
+        <p class="card-sub" style="margin-bottom:16px;">学習履歴・XP・柴犬のレベル・単語帳・自作問題がすべて初期状態に戻ります。（SC版アプリのデータは消えません）</p>
+        <div class="grid-2">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">キャンセル</button>
+          <button type="button" class="btn btn-danger-soft" onclick="executeReset()">初期化する</button>
+        </div>
+      `);
+    }
+
+    function executeReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      state.pet = { name: 'コタロウ', xp: 0, maxStageUnlocked: 0 };
+      state.dailyGoal = 100;
+      state.todayDate = getTodayStr();
+      state.todayXp = 0;
+      state.studyDates = [];
+      state.questionHistory = {};
+      state.vocab = [...DEFAULT_VOCAB];
+      state.customQuestions = [];
+      state.totalAnswered = 0;
+      saveState();
+      closeModal();
+      renderHome();
+      renderSettings();
+      showToast('TOEICデータを初期化しました');
+    }
+
+    // =========================================================================
+    // 9. 初期化
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderHome();
+    });
+  </script>
+</body>
+</html>
